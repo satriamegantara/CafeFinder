@@ -1200,10 +1200,17 @@ body {
             <!-- Map Card -->
             <div class="map-card">
                 <h3 class="map-title">Lokasi</h3>
-                <div id="map"></div>
+                @if($cafe->latitude && $cafe->longitude)
+                    <div id="map"></div>
+                @else
+                    <div style="background: var(--gray-50); height: 180px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; border: 1px dashed var(--gray-200); margin-bottom: 1rem;">
+                        <i class="fas fa-map-marked-alt" style="font-size: 2rem; color: var(--gray-300); margin-bottom: 0.75rem;"></i>
+                        <p style="font-size: 0.8rem; color: var(--gray-500); font-weight: 500;">Peta interaktif tidak tersedia untuk kafe ini.</p>
+                    </div>
+                @endif
                 <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
-                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($cafe->name . ' ' . $cafe->address) }}" target="_blank" class="directions-link">
-                    Petunjuk Arah <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                <a href="{{ $cafe->google_maps_url ?? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}" target="_blank" class="directions-link">
+                    Buka di Google Maps <i class="fas fa-external-link-alt" style="font-size: 0.75rem; margin-left: 0.25rem;"></i>
                 </a>
             </div>
         </aside>

@@ -31,14 +31,31 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone', $cafe->phone) }}">
                 </div>
 
-                <div class="form-group">
-                    <label class="form-label">Latitude</label>
-                    <input type="text" name="latitude" class="form-control" value="{{ old('latitude', $cafe->latitude) }}">
-                </div>
+                <div class="form-group" style="grid-column: span 2; background: var(--gray-50); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--gray-100); margin-bottom: 0.5rem;">
+                    <label class="form-label" style="display: flex; justify-content: space-between;">
+                        <span>Lokasi Geografis (Latitude & Longitude)</span>
+                        <span style="font-size: 0.75rem; font-weight: 500; color: var(--primary);">Tips: Klik pada peta atau tempel link Google Maps</span>
+                    </label>
+                    
+                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
+                        <input type="url" name="google_maps_url" id="gmaps_url" class="form-control" value="{{ old('google_maps_url', $cafe->google_maps_url) }}" placeholder="Tempel link Google Maps di sini (Contoh: https://maps.app.goo.gl/...)" style="font-size: 0.85rem;">
+                        <button type="button" class="btn btn-secondary" onclick="extractCoords()" style="white-space: nowrap; font-size: 0.85rem;">
+                            <i class="fas fa-magic"></i> Ekstrak
+                        </button>
+                    </div>
 
-                <div class="form-group">
-                    <label class="form-label">Longitude</label>
-                    <input type="text" name="longitude" class="form-control" value="{{ old('longitude', $cafe->longitude) }}">
+                    <div id="admin-map" style="height: 250px; border-radius: 12px; border: 1px solid var(--gray-200); margin-bottom: 1rem; z-index: 1;"></div>
+
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Latitude</label>
+                            <input type="text" name="latitude" id="lat_field" class="form-control" value="{{ old('latitude', $cafe->latitude) }}" placeholder="-7.41xx" readonly>
+                        </div>
+                        <div>
+                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Longitude</label>
+                            <input type="text" name="longitude" id="lng_field" class="form-control" value="{{ old('longitude', $cafe->longitude) }}" placeholder="109.24xx" readonly>
+                        </div>
+                    </div>
                 </div>
 
                 <div class="form-group">
@@ -387,17 +404,59 @@
 </div>
 
 @push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-.hidden-form { display: none !important; }
+    .hidden-form { display: none !important; }
+    .leaflet-container { cursor: crosshair; }
 </style>
 @endpush
 
+
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-function toggleEdit(id) {
-    const form = document.getElementById('edit-form-' + id);
-    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-}
+    // Initialize map
+    const initialLat = {{ $cafe->latitude ?? -7.4150 }};
+    const initialLng = {{ $cafe->longitude ?? 109.2450 }};
+    const map = L.map('admin-map').setView([initialLat, initialLng], 15);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let marker = L.marker([initialLat, initialLng]).addTo(map);
+
+    function setLocation(lat, lng) {
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+        map.setView([lat, lng], 16);
+        document.getElementById('lat_field').value = lat.toFixed(8);
+        document.getElementById('lng_field').value = lng.toFixed(8);
+    }
+
+    map.on('click', function(e) {
+        setLocation(e.latlng.lat, e.latlng.lng);
+    });
+
+    function extractCoords() {
+        const url = document.getElementById('gmaps_url').value;
+        if (!url) return;
+
+        // Regex for coordinates in URL
+        const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+        const match = url.match(regex);
+
+        if (match) {
+            setLocation(parseFloat(match[1]), parseFloat(match[2]));
+        } else {
+            alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+        }
+    }
+
+    function toggleEdit(id) {
+        const form = document.getElementById('edit-form-' + id);
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
 </script>
 @endpush
 

@@ -17,6 +17,7 @@ class Cafe extends Model
         'city',
         'latitude',
         'longitude',
+        'google_maps_url',
         'phone',
         'description',
         'average_rating',
