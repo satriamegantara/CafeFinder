@@ -152,6 +152,29 @@
         .chart-grid { grid-template-columns: 1fr; }
     }
 
+    /* PRINT STYLES (TC-061.1) */
+    @media print {
+        @page { margin: 1.5cm; size: A4; }
+        body { background: #fff !important; color: #000 !important; }
+        .sidebar, .navbar, .btn, .page-actions, .report-filter-area, .btn-set-filter, .empty-state-wrapper button { 
+            display: none !important; 
+        }
+        .main-content { margin-left: 0 !important; padding: 0 !important; width: 100% !important; }
+        .chart-card { 
+            box-shadow: none !important; border: 1px solid #eee !important; 
+            break-inside: avoid; margin-bottom: 2rem !important; 
+        }
+        .chart-grid { display: block !important; }
+        .sc-icon { display: none !important; }
+        .summary-card { border: 1px solid #eee !important; box-shadow: none !important; }
+        
+        .print-header { 
+            display: block !important; text-align: center; margin-bottom: 2.5rem; 
+            border-bottom: 2px solid var(--coffee-dark); padding-bottom: 1rem;
+        }
+    }
+    .print-header { display: none; }
+
     /* MODAL PICKER STYLES (TC-066) */
     .filter-modal-overlay {
         position: fixed; top: 0; left: 0; width: 100%; height: 100%;
@@ -221,6 +244,10 @@
 @endpush
 
 @section('page-actions')
+<div class="print-header">
+    <h1 style="color: var(--coffee-dark); margin-bottom: 0.5rem;">LAPORAN STATISTIK CAFEFINDER</h1>
+    <p style="color: var(--gray-500); font-weight: 600;">Dicetak pada: {{ now()->translatedFormat('d F Y, H:i') }}</p>
+</div>
 <div class="report-filter-area" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 1.5rem;">
     {{-- Display Parameter Aktif --}}
     <div style="display: flex; align-items: center; gap: 1rem;">
@@ -513,6 +540,7 @@
 
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
     const primaryColor = '#4A342A';
@@ -681,45 +709,64 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ── Fungsi Export Excel (CSV Format untuk raw data) (TC-062) ───────────
-function exportExcel() {
-    let csvContent = "data:text/csv;charset=utf-8,";
-    csvContent += "Laporan CafeFinder\n";
+// ── EKSPOR EXCEL MULTI-SHEET (TC-062.1) ────────────────────────────────
+window.exportExcel = function() {
+    const wb = XLSX.utils.book_new();
+
+    // 1. Sheet Ringkasan
+    const summaryData = [
+        ["LAPORAN RINGKASAN CAFEFINDER"],
+        ["Periode", "{{ $period }}"],
+        ["Tanggal Cetak", "{{ now()->format('d/m/Y H:i') }}"],
+        [],
+        ["Metrik", "Nilai"],
+        ["Total User", "{{ $summary['total_users'] }}"],
+        ["User Baru", "{{ $summary['new_users'] }}"],
+        ["Total Kafe", "{{ $summary['total_cafes'] }}"],
+        ["Rata-rata Rating", "{{ $summary['avg_rating'] }}"],
+        ["Total Review", "{{ $summary['total_reviews'] }}"],
+        ["Review Baru", "{{ $summary['new_reviews'] }}"]
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(summaryData), "Ringkasan");
+
+    // 2. Sheet Aktivitas Login
     @if($reportType === 'all' || $reportType === 'pengguna')
-    csvContent += "Total User,{{ $summary['total_users'] }}\n";
-    csvContent += "User Baru,{{ $summary['new_users'] }}\n";
+    const loginData = [["Tanggal", "Jumlah Login"]];
+    @foreach($dateLabels as $index => $label)
+        loginData.push(["{{ $label }}", {{ $loginCounts[$index] }}]);
+    @endforeach
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(loginData), "Aktivitas Login");
     @endif
 
-    @if($reportType === 'all' || $reportType === 'cafe' || $reportType === 'rating')
-    csvContent += "Total Kafe,{{ $summary['total_cafes'] }}\n";
-    csvContent += "Rata-rata Rating,{{ $summary['avg_rating'] }}\n";
-    @endif
-
+    // 3. Sheet Top Kafe
     @if($reportType === 'all' || $reportType === 'cafe')
-    csvContent += "Total Review,{{ $summary['total_reviews'] }}\n";
-    csvContent += "Review Baru,{{ $summary['new_reviews'] }}\n\n";
-
-    csvContent += "Top 10 Kafe Terpopuler\n";
-    csvContent += "Nama Kafe,Jumlah Review,Rating\n";
-    @foreach($topCafes as $cafe)
-        csvContent += "\"{{ $cafe->name }}\",{{ $cafe->reviews_in_period }},{{ number_format($cafe->average_rating, 1) }}\n";
+    const cafeData = [["Peringkat", "Nama Kafe", "Jumlah Review (Periode Ini)", "Rating Keseluruhan"]];
+    @foreach($topCafes as $index => $cafe)
+        cafeData.push([{{ $index + 1 }}, "{{ $cafe->name }}", {{ $cafe->reviews_in_period }}, {{ $cafe->rating }}]);
     @endforeach
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cafeData), "Top Kafe");
     @endif
 
+    // 4. Sheet Search Keywords
     @if($reportType === 'all' || $reportType === 'filter')
-    csvContent += "\nTop Keyword Pencarian\n";
-    csvContent += "Keyword,Jumlah\n";
+    const searchData = [["Keyword", "Jumlah Pencarian"]];
     @foreach($topSearches as $search)
-        csvContent += "\"{{ $search->keyword }}\",{{ $search->count }}\n";
+        searchData.push(["{{ $search->keyword }}", {{ $search->count }}]);
     @endforeach
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(searchData), "Keyword Populer");
     @endif
 
-    const encodedUri = encodeURI(csvContent);
-    const link = document.createElement("a");
-    link.setAttribute("href", encodedUri);
-    link.setAttribute("download", "Laporan_CafeFinder_{{ $period }}.csv");
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    // 5. Sheet Tren Review
+    @if($reportType === 'all')
+    const trendData = [["Bulan", "Jumlah Review"]];
+    @foreach($reviewTrend as $trend)
+        trendData.push(["{{ $trend['label'] }}", {{ $trend['count'] }}]);
+    @endforeach
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(trendData), "Tren Review");
+    @endif
+
+    // Simpan File
+    XLSX.writeFile(wb, "Laporan_CafeFinder_{{ $period }}_{{ date('Ymd') }}.xlsx");
 }
 
 // ── MODAL HELPERS (TC-066.1) ──────────────────────────────────────────
