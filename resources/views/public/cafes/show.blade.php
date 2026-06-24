@@ -906,9 +906,6 @@
             display: block;
         }
     </style>
-    {{-- Leaflet JS CSS --}}
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
 @endpush
 
 @section('content')
@@ -1300,9 +1297,23 @@
                 <!-- Map Card -->
                 <div class="map-card">
                     <h3 class="map-title">Lokasi</h3>
-                    <div id="map"></div>
+                    @if($cafe->maps_embed_url)
+                    <iframe
+                        src="{{ $cafe->maps_embed_url }}"
+                        width="100%"
+                        height="280"
+                        style="border:0; border-radius: 12px;"
+                        allowfullscreen=""
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade">
+                    </iframe>
+                    @else
+                    <div id="map" style="display: flex; align-items: center; justify-content: center; background: var(--bg-cream); color: var(--text-light); font-size: 0.875rem;">
+                        Peta belum diatur
+                    </div>
+                    @endif
                     <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
-                    <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($cafe->name . ' ' . $cafe->address) }}"
+                    <a href="{{ $cafe->maps_url ?: 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}"
                         target="_blank" class="directions-link">
                         Petunjuk Arah <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
                     </a>
@@ -1452,27 +1463,6 @@
 
 
 @push('scripts')
-    {{-- Leaflet JS --}}
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-
-    @if ($cafe->latitude && $cafe->longitude)
-        <script>
-            // Init map
-            const map = L.map('map', {
-                zoomControl: false // Disable zoom control for cleaner look
-            }).setView([{{ $cafe->latitude }}, {{ $cafe->longitude }}], 16);
-
-            // OSM Tile
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            }).addTo(map);
-
-            // Custom marker icon
-            const marker = L.marker([{{ $cafe->latitude }}, {{ $cafe->longitude }}]).addTo(map);
-        </script>
-    @endif
-
     <script>
         // Rating star interactions
         let currentRating = parseInt("{{ old('rating', 0) }}");

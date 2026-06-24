@@ -15,8 +15,7 @@ class Cafe extends Model
         'name',
         'address',
         'city',
-        'latitude',
-        'longitude',
+        'maps_url',
         'phone',
         'description',
         'average_rating',
@@ -30,8 +29,6 @@ class Cafe extends Model
 
     protected $casts = [
         'average_rating' => 'decimal:2',
-        'latitude' => 'decimal:8',
-        'longitude' => 'decimal:8',
     ];
 
     public function reviews(): HasMany
@@ -85,6 +82,27 @@ class Cafe extends Model
             return $path;
         }
         return \Illuminate\Support\Facades\Storage::url($path);
+    }
+
+    public function getMapsEmbedUrlAttribute(): ?string
+    {
+        if (!$this->maps_url) {
+            return null;
+        }
+
+        if (preg_match('/@(-?\d+\.\d+),(-?\d+\.\d+)/', $this->maps_url, $m)) {
+            return "https://www.google.com/maps?q={$m[1]},{$m[2]}&hl=id&z=16&output=embed";
+        }
+
+        if (preg_match('/[?&]q=([^&]+)/', $this->maps_url, $m)) {
+            return 'https://www.google.com/maps?q=' . urlencode(urldecode($m[1])) . '&hl=id&z=16&output=embed';
+        }
+
+        if (preg_match('#/place/([^/?]+)#', $this->maps_url, $m)) {
+            return 'https://www.google.com/maps?q=' . urlencode(urldecode($m[1])) . '&hl=id&z=16&output=embed';
+        }
+
+        return 'https://www.google.com/maps?q=' . urlencode($this->address . ', ' . $this->city) . '&hl=id&z=16&output=embed';
     }
 
     public function calculateRating(): void

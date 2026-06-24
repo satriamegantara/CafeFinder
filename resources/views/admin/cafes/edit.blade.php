@@ -6,7 +6,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        <form action="{{ route('admin.cafes.update', $cafe) }}" method="POST">
+        <form action="{{ route('admin.cafes.update', $cafe) }}" method="POST" enctype="multipart/form-data">
             @csrf
             @method('PUT')
 
@@ -32,22 +32,12 @@
                 </div>
 
                 <div class="form-group" style="grid-column: span 2;">
-                    <label class="form-label">Lokasi di Peta *</label>
-                    <div id="mapPicker" style="height: 380px; width: 100%; border-radius: 14px; border: 1.5px solid var(--gray-200); overflow: hidden; z-index: 0;"></div>
+                    <label class="form-label">Link Google Maps</label>
+                    <input type="url" name="maps_url" class="form-control" value="{{ old('maps_url', $cafe->maps_url) }}" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/place/...">
                     <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
-                        <i class="fas fa-map-marker-alt"></i>
-                        Klik pada peta untuk menentukan lokasi kafe, atau drag marker untuk mengubah posisi.
+                        <i class="fas fa-info-circle"></i>
+                        Buka Google Maps → cari lokasi kafe → klik <b>Bagikan</b> → salin link, lalu tempel di sini.
                     </p>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 0.75rem;">
-                        <div>
-                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Latitude</label>
-                            <input type="text" name="latitude" id="latitude" class="form-control" value="{{ old('latitude', $cafe->latitude ?? '-6.2088') }}" placeholder="-6.2088" required readonly>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Longitude</label>
-                            <input type="text" name="longitude" id="longitude" class="form-control" value="{{ old('longitude', $cafe->longitude ?? '106.8456') }}" placeholder="106.8456" required readonly>
-                        </div>
-                    </div>
                 </div>
 
                 <div class="form-group">
@@ -75,8 +65,20 @@
                 </div>
 
                 <div class="form-group">
-                    <label class="form-label">URL Gambar</label>
-                    <input type="url" name="image" class="form-control" value="{{ old('image', $cafe->image) }}">
+                    <label class="form-label">Gambar Kafe</label>
+                    <input type="file" name="image_file" class="form-control" accept="image/*">
+                    @if($cafe->image)
+                    <img src="{{ $cafe->image_url }}" alt="Current image" style="width: 100%; max-width: 300px; border-radius: 12px; margin-top: 0.5rem;">
+                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i>
+                        Upload gambar baru untuk mengganti yang saat ini. Tanpa batasan ukuran file.
+                    </p>
+                    @else
+                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i>
+                        Upload gambar untuk tampilan kafe. Tanpa batasan ukuran file.
+                    </p>
+                    @endif
                 </div>
 
                 <div class="form-group" style="grid-column: span 2;">
@@ -396,50 +398,17 @@
 </div>
 
 @push('styles')
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
 .hidden-form { display: none !important; }
 </style>
 @endpush
 
 @push('scripts')
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 function toggleEdit(id) {
     const form = document.getElementById('edit-form-' + id);
     form.style.display = form.style.display === 'none' ? 'block' : 'none';
 }
-
-document.addEventListener('DOMContentLoaded', function () {
-    var mapEl = document.getElementById('mapPicker');
-    if (!mapEl) return;
-
-    var defaultLat = parseFloat(document.getElementById('latitude').value) || -6.2088;
-    var defaultLng = parseFloat(document.getElementById('longitude').value) || 106.8456;
-
-    var map = L.map('mapPicker').setView([defaultLat, defaultLng], 13);
-
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap contributors'
-    }).addTo(map);
-
-    var marker = L.marker([defaultLat, defaultLng], { draggable: true }).addTo(map);
-
-    map.on('click', function (e) {
-        marker.setLatLng(e.latlng);
-        document.getElementById('latitude').value = e.latlng.lat.toFixed(7);
-        document.getElementById('longitude').value = e.latlng.lng.toFixed(7);
-        map.panTo(e.latlng);
-    });
-
-    marker.on('dragend', function (e) {
-        var pos = marker.getLatLng();
-        document.getElementById('latitude').value = pos.lat.toFixed(7);
-        document.getElementById('longitude').value = pos.lng.toFixed(7);
-    });
-
-    setTimeout(function () { map.invalidateSize(); }, 200);
-});
 </script>
 @endpush
 

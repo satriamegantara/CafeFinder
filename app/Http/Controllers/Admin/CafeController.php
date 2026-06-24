@@ -56,13 +56,12 @@ class CafeController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
-            'latitude' => 'required|numeric|min:-90|max:90',
-            'longitude' => 'required|numeric|min:-180|max:180',
+            'maps_url' => 'nullable|url',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
-            'image' => 'nullable|url',
+            'image_file' => 'nullable|image',
             'status' => 'required|in:active,pending,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
@@ -70,19 +69,20 @@ class CafeController extends Controller
             'name.required' => 'Nama kafe wajib diisi.',
             'address.required' => 'Alamat kafe wajib diisi.',
             'city.required' => 'Kota kafe wajib diisi.',
-            'latitude.required' => 'Lokasi kafe di peta wajib dipilih.',
-            'latitude.numeric' => 'Koordinat tidak valid.',
-            'longitude.required' => 'Lokasi kafe di peta wajib dipilih.',
-            'longitude.numeric' => 'Koordinat tidak valid.',
             'price_range.required' => 'Rentang harga wajib dipilih.',
             'price_range.in' => 'Pilihan rentang harga tidak valid.',
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
-            'image.url' => 'URL gambar tidak valid.',
+            'image_file.image' => 'File yang diupload harus berupa gambar.',
+            'maps_url.url' => 'Format link Google Maps tidak valid.',
             'facilities.*.exists' => 'Fasilitas yang dipilih tidak valid.',
         ]);
 
         $validated['status'] = $validated['status'] ?? 'pending';
+
+        if ($request->hasFile('image_file')) {
+            $validated['image'] = $request->file('image_file')->store('cafes', 'public');
+        }
 
         $cafe = Cafe::create($validated);
 
@@ -124,13 +124,12 @@ class CafeController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
-            'latitude' => 'nullable|numeric|min:-90|max:90',
-            'longitude' => 'nullable|numeric|min:-180|max:180',
+            'maps_url' => 'nullable|url',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
-            'image' => 'nullable|url',
+            'image_file' => 'nullable|image',
             'status' => 'required|in:active,pending,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
@@ -142,8 +141,16 @@ class CafeController extends Controller
             'price_range.in' => 'Pilihan rentang harga tidak valid.',
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
-            'image.url' => 'URL gambar tidak valid.',
+            'image_file.image' => 'File yang diupload harus berupa gambar.',
+            'maps_url.url' => 'Format link Google Maps tidak valid.',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            if ($cafe->image && !str_starts_with($cafe->image, 'http')) {
+                Storage::disk('public')->delete($cafe->image);
+            }
+            $validated['image'] = $request->file('image_file')->store('cafes', 'public');
+        }
 
         $cafe->update($validated);
 
