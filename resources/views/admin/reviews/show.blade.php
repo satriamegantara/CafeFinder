@@ -39,6 +39,19 @@
         </div>
         @endif
 
+        @if($review->images->count() > 0)
+        <div style="margin-bottom: 2rem;">
+            <h4 style="margin-bottom: 0.5rem; color: var(--gray-500);">Foto ({{ $review->images->count() }})</h4>
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.75rem;">
+                @foreach($review->images as $img)
+                <div style="border-radius: 8px; overflow: hidden; border: 1px solid rgba(74,52,42,0.1); aspect-ratio: 1/1;">
+                    <img src="{{ $img->image_url }}" alt="Review photo" style="width: 100%; height: 100%; object-fit: cover;">
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+
         <div style="display: flex; gap: 1rem; margin-bottom: 2rem;">
             <form action="{{ route('admin.reviews.update', $review) }}" method="POST" style="display: inline;">
                 @csrf

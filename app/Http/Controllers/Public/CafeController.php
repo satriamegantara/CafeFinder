@@ -43,34 +43,15 @@ class CafeController extends Controller
                     ->orWhere('city', 'like', '%' . $search . '%')
                     ->orWhere('address', 'like', '%' . $search . '%');
             });
-        }
 
-        // Catat seluruh keyword pencarian & filter ke activity log (Untuk Laporan Top Searches AC-3)
-        // Kita hanya catat jika ada request filter / pencarian apa pun.
-        if ($request->anyFilled(['search', 'vibes', 'cities', 'facilities'])) {
-            $keywordsToLog = [];
-            if ($request->filled('search')) $keywordsToLog[] = $request->search;
-            
-            if ($request->filled('vibes') && is_array($request->vibes)) {
-                foreach($request->vibes as $v) $keywordsToLog[] = $v;
-            }
-            
-            if ($request->filled('cities') && is_array($request->cities)) {
-                foreach($request->cities as $c) $keywordsToLog[] = $c;
-            }
-
-            // Jika ada filter facility, kita catat ID-nya jika bisa. Tapi untuk Laporan bagusnya teks. 
-            // Kita catat ID dulu, atau bisa di mapping query terpisah. Kita skip atau log 'Fasilitas-'.$id
-            if ($request->filled('facilities') && is_array($request->facilities)) {
-                foreach($request->facilities as $fid) {
-                    $facName = \App\Models\Facility::find($fid)?->name;
-                    if($facName) $keywordsToLog[] = $facName;
-                }
-            }
-
-            foreach($keywordsToLog as $kw) {
-                \App\Models\ActivityLog::record('search', auth()->id(), null, null, ['keyword' => $kw]);
-            }
+            // Catat pencarian ke activity log untuk laporan
+            ActivityLog::record(
+                'search',
+                auth()->id(),
+                null,
+                null,
+                ['keyword' => $search]
+            );
         }
 
         // Filter by City
@@ -287,15 +268,23 @@ class CafeController extends Controller
         if (auth()->guest() || !auth()->user()->isAdmin()) {
             $cafe = Cafe::where('id', $id)
                 ->where('status', 'active')
-                ->with(['facilities', 'reviews.user', 'menuItems', 'galleries'])
+                ->with(['facilities', 'reviews.user', 'reviews.images', 'menuItems', 'galleries'])
                 ->firstOrFail();
         } else {
             // Admin bisa melihat semua cafe (termasuk yang soft-deleted)
             $cafe = Cafe::withTrashed()
-                ->with(['facilities', 'reviews.user', 'galleries'])
+                ->with(['facilities', 'reviews.user', 'reviews.images', 'galleries'])
                 ->findOrFail($id);
         }
 
-        return view('public.cafes.show', compact('cafe'));
+        $userReview = null;
+        if (auth()->check()) {
+            $userReview = $cafe->reviews()
+                ->where('user_id', auth()->id())
+                ->with('images')
+                ->first();
+        }
+
+        return view('public.cafes.show', compact('cafe', 'userReview'));
     }
 }

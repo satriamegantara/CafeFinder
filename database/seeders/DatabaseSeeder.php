@@ -149,14 +149,10 @@ class DatabaseSeeder extends Seeder
             }
             $vibe = implode(', ', $selectedVibes);
 
-            // Latitude and longitude
+            // Address variation by city
             if ($city === 'Purwokerto') {
-                $lat = -7.4150 - (rand(-150, 150) / 10000);
-                $lng = 109.2450 + (rand(-200, 200) / 10000);
                 $address = 'Jl. ' . ['HR. Boenyamin', 'Overste Isdiman', 'Prof. Dr. Suharso', 'Jend. Sudirman', 'Gatot Subroto', 'Raya Baturraden'][rand(0, 5)] . ' No. ' . rand(1, 150);
             } else {
-                $lat = -7.3875 - (rand(-100, 100) / 10000);
-                $lng = 109.3625 + (rand(-150, 150) / 10000);
                 $address = 'Jl. ' . ['Ahmad Yani', 'Jend. Sudirman', 'Letkol Isdiman', 'Jend. Soedirman', 'MT. Haryono'][rand(0, 4)] . ' No. ' . rand(1, 120);
             }
 
@@ -167,8 +163,7 @@ class DatabaseSeeder extends Seeder
                 'name' => $name,
                 'address' => $address,
                 'city' => $city,
-                'latitude' => $lat,
-                'longitude' => $lng,
+                'maps_url' => 'https://www.google.com/maps/search/?api=1&query=' . urlencode($name . ' ' . $address . ' ' . $city),
                 'phone' => '08' . rand(1000, 9999) . '-' . rand(1000, 9999) . '-' . rand(10, 99),
                 'description' => $description,
                 'price_range' => $price,

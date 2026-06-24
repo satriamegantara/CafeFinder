@@ -10,18 +10,58 @@
 }
 
 .fav-header {
-    margin-bottom: 2.5rem;
+    margin-bottom: 3.5rem;
+    text-align: center;
+    animation: fadeInDown 0.8s ease-out forwards;
 }
 
 .fav-title {
+    font-size: 2.25rem;
+    font-weight: 800;
+    background: linear-gradient(to right, var(--coffee-dark) 20%, var(--primary) 40%, var(--primary) 60%, var(--coffee-dark) 80%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.01em;
+    animation: shine 3s linear infinite, fadeInDown 0.8s ease-out forwards;
+}
+
+@keyframes shine {
+    to {
+        background-position: 200% center;
+    }
+}
+
+.title-icon {
+    display: inline-block;
+    color: var(--primary);
     font-size: 2rem;
-    font-weight: 700;
-    color: var(--gray-800);
+    margin-left: 0.5rem;
+    vertical-align: middle;
+    animation: floatIcon 3s ease-in-out infinite;
+    -webkit-text-fill-color: initial; /* Override text gradient */
+}
+
+@keyframes floatIcon {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-8px) rotate(5deg); }
 }
 
 .fav-subtitle {
     color: var(--gray-500);
-    margin-top: 0.25rem;
+    font-size: 1.15rem;
+    margin-top: 0.5rem;
+}
+
+@keyframes fadeInDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
 }
 
 /* Card Styling (matching explore page) */
@@ -56,7 +96,18 @@
     flex-direction: column;
     height: 100%;
     transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    opacity: 0;
+    animation: fadeInUp 0.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
+
+.cafe-card:nth-child(1) { animation-delay: 0.1s; }
+.cafe-card:nth-child(2) { animation-delay: 0.2s; }
+.cafe-card:nth-child(3) { animation-delay: 0.3s; }
+.cafe-card:nth-child(4) { animation-delay: 0.4s; }
+.cafe-card:nth-child(5) { animation-delay: 0.5s; }
+.cafe-card:nth-child(6) { animation-delay: 0.6s; }
+.cafe-card:nth-child(7) { animation-delay: 0.7s; }
+.cafe-card:nth-child(8) { animation-delay: 0.8s; }
 
 .cafe-card:hover {
     transform: translateY(-6px);
@@ -225,7 +276,10 @@
 @section('content')
 <div class="container fav-container">
     <div class="fav-header">
-        <h1 class="fav-title">Cafe Wishlist Saya</h1>
+        <h1 class="fav-title">
+            Cafe Wishlist Saya
+            <i class="far fa-bookmark title-icon"></i>
+        </h1>
         <p class="fav-subtitle">Daftar kafe yang telah Anda simpan ke wishlist Anda.</p>
     </div>
 

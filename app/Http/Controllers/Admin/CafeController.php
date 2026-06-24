@@ -20,8 +20,8 @@ class CafeController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('address', 'like', '%' . $search . '%')
-                  ->orWhere('city', 'like', '%' . $search . '%');
+                    ->orWhere('address', 'like', '%' . $search . '%')
+                    ->orWhere('city', 'like', '%' . $search . '%');
             });
         }
 
@@ -56,15 +56,13 @@ class CafeController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
-            'latitude' => 'nullable|numeric|min:-90|max:90',
-            'longitude' => 'nullable|numeric|min:-180|max:180',
-            'google_maps_url' => 'nullable|url|max:500',
+            'maps_url' => 'nullable|url',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
-            'image' => 'nullable|url',
-            'status' => 'required|in:active,pending,inactive',
+            'image_file' => 'nullable|image',
+            'status' => 'required|in:active,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [
@@ -76,10 +74,15 @@ class CafeController extends Controller
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
             'image.url' => 'URL gambar tidak valid.',
+            'maps_url.url' => 'Format link Google Maps tidak valid.',
             'facilities.*.exists' => 'Fasilitas yang dipilih tidak valid.',
         ]);
 
-        $validated['status'] = $validated['status'] ?? 'pending';
+        $validated['status'] = $validated['status'] ?? 'active';
+
+        if ($request->hasFile('image_file')) {
+            $validated['image'] = $request->file('image_file')->store('cafes', 'public');
+        }
 
         $cafe = Cafe::create($validated);
 
@@ -101,8 +104,9 @@ class CafeController extends Controller
     public function show($id)
     {
         $cafe = Cafe::withTrashed()
-            ->with(['facilities', 'reviews.user'])
+            ->with(['facilities', 'reviews.user', 'reviews.images'])
             ->findOrFail($id);
+
 
         return view('admin.cafes.show', compact('cafe'));
     }
@@ -121,15 +125,13 @@ class CafeController extends Controller
             'name' => 'required|string|max:255',
             'address' => 'required|string|max:500',
             'city' => 'required|string|max:100',
-            'latitude' => 'nullable|numeric|min:-90|max:90',
-            'longitude' => 'nullable|numeric|min:-180|max:180',
-            'google_maps_url' => 'nullable|url|max:500',
+            'maps_url' => 'nullable|url',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
-            'image' => 'nullable|url',
-            'status' => 'required|in:active,pending,inactive',
+            'image_file' => 'nullable|image',
+            'status' => 'required|in:active,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [
@@ -140,8 +142,16 @@ class CafeController extends Controller
             'price_range.in' => 'Pilihan rentang harga tidak valid.',
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
-            'image.url' => 'URL gambar tidak valid.',
+            'image_file.image' => 'File yang diupload harus berupa gambar.',
+            'maps_url.url' => 'Format link Google Maps tidak valid.',
         ]);
+
+        if ($request->hasFile('image_file')) {
+            if ($cafe->image && !str_starts_with($cafe->image, 'http')) {
+                Storage::disk('public')->delete($cafe->image);
+            }
+            $validated['image'] = $request->file('image_file')->store('cafes', 'public');
+        }
 
         $cafe->update($validated);
 
@@ -176,8 +186,10 @@ class CafeController extends Controller
     /**
      * Restore cafe yang telah di-soft-delete
      */
-    public function restore(Cafe $cafe)
+    public function restore($id)
     {
+        $cafe = Cafe::withTrashed()->findOrFail($id);
+
         if (!$cafe->trashed()) {
             return redirect()->route('admin.cafes.index')->with('error', 'Kafe ini tidak dihapus.');
         }
@@ -198,8 +210,10 @@ class CafeController extends Controller
     /**
      * Force delete cafe yang sudah di-soft-delete
      */
-    public function forceDelete(Cafe $cafe)
+    public function forceDelete($id)
     {
+        $cafe = Cafe::withTrashed()->findOrFail($id);
+
         if (!$cafe->trashed()) {
             return redirect()->route('admin.cafes.index')->with('error', 'Kafe ini tidak dihapus.');
         }

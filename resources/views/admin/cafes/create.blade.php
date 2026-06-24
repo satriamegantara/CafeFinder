@@ -6,18 +6,7 @@
 @section('content')
 <div class="card">
     <div class="card-body">
-        @if($errors->any())
-        <div class="alert alert-danger" style="margin-bottom: 1.5rem; border-radius: 12px; background: #fef2f2; border: 1px solid #fee2e2; color: #991b1b; padding: 1rem;">
-            <p style="font-weight: 700; margin-bottom: 0.5rem;"><i class="fas fa-exclamation-triangle"></i> Terjadi kesalahan:</p>
-            <ul style="margin: 0; padding-left: 1.5rem; font-size: 0.875rem;">
-                @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
-        </div>
-        @endif
-
-        <form action="{{ route('admin.cafes.store') }}" method="POST">
+        <form action="{{ route('admin.cafes.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
@@ -50,31 +39,13 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="021-xxxxxxx">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2; background: var(--gray-50); padding: 1.25rem; border-radius: 16px; border: 1px solid var(--gray-100); margin-bottom: 0.5rem;">
-                    <label class="form-label" style="display: flex; justify-content: space-between;">
-                        <span>Lokasi Geografis (Latitude & Longitude)</span>
-                        <span style="font-size: 0.75rem; font-weight: 500; color: var(--primary);">Tips: Klik pada peta atau tempel link Google Maps</span>
-                    </label>
-                    
-                    <div style="display: flex; gap: 1rem; margin-bottom: 1rem;">
-                        <input type="url" name="google_maps_url" id="gmaps_url" class="form-control" value="{{ old('google_maps_url') }}" placeholder="Tempel link Google Maps di sini (Contoh: https://maps.app.goo.gl/...)" style="font-size: 0.85rem;">
-                        <button type="button" class="btn btn-secondary" onclick="extractCoords()" style="white-space: nowrap; font-size: 0.85rem;">
-                            <i class="fas fa-magic"></i> Ekstrak
-                        </button>
-                    </div>
-
-                    <div id="admin-map" style="height: 250px; border-radius: 12px; border: 1px solid var(--gray-200); margin-bottom: 1rem; z-index: 1;"></div>
-
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
-                        <div>
-                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Latitude</label>
-                            <input type="text" name="latitude" id="lat_field" class="form-control" value="{{ old('latitude') }}" placeholder="-7.41xx" readonly>
-                        </div>
-                        <div>
-                            <label class="form-label" style="font-size: 0.75rem; color: var(--gray-500);">Longitude</label>
-                            <input type="text" name="longitude" id="lng_field" class="form-control" value="{{ old('longitude') }}" placeholder="109.24xx" readonly>
-                        </div>
-                    </div>
+                <div class="form-group" style="grid-column: span 2;">
+                    <label class="form-label">Link Google Maps</label>
+                    <input type="url" name="maps_url" class="form-control" value="{{ old('maps_url') }}" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/place/...">
+                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i>
+                        Buka Google Maps → cari lokasi kafe → klik <b>Bagikan</b> → salin link, lalu tempel di sini.
+                    </p>
                 </div>
 
                 <div class="form-group">
@@ -90,9 +61,8 @@
                 <div class="form-group">
                     <label class="form-label">Status *</label>
                     <select name="status" class="form-control" required>
-                        <option value="active" {{ old('status', 'pending') === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="pending" {{ old('status', 'pending') === 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="inactive" {{ old('status', 'pending') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
+                        <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="inactive" {{ old('status', 'active') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
                     </select>
                 </div>
 
@@ -102,8 +72,12 @@
                 </div>
 
                 <div class="form-group" style="grid-column: span 2;">
-                    <label class="form-label">URL Gambar</label>
-                    <input type="url" name="image" class="form-control" value="{{ old('image') }}" placeholder="https://contoh.com/gambar.jpg">
+                    <label class="form-label">Gambar Kafe</label>
+                    <input type="file" name="image_file" class="form-control" accept="image/*">
+                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
+                        <i class="fas fa-info-circle"></i>
+                        Upload gambar untuk tampilan kafe. Tanpa batasan ukuran file.
+                    </p>
                 </div>
 
                 <div class="form-group" style="grid-column: span 2;">

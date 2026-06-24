@@ -29,7 +29,7 @@ class CafeGalleryController extends Controller
                     'cafe_id' => $cafe->id,
                     'image' => $path,
                     'caption' => $captions,
-                    'sort_order' => $maxSort + 1 + $index,
+                    'sort_order' => $maxSort + $index + 1,
                 ]);
                 $uploaded[] = $gallery;
             }
@@ -47,7 +47,7 @@ class CafeGalleryController extends Controller
 
         $order = $request->input('order');
         foreach ($order as $index => $galleryId) {
-            CafeGallery::where('id', $galleryId)->update(['sort_order' => $index]);
+            CafeGallery::where('id', $galleryId)->update(['sort_order' => $index + 1]);
         }
 
         return response()->json(['success' => true]);
@@ -74,8 +74,9 @@ class CafeGalleryController extends Controller
             ->first();
 
         if ($prev) {
+            $prevSort = $prev->sort_order;
             $prev->update(['sort_order' => $current]);
-            $gallery->update(['sort_order' => $prev->sort_order]);
+            $gallery->update(['sort_order' => $prevSort]);
         }
 
         return redirect()->back();
@@ -90,8 +91,9 @@ class CafeGalleryController extends Controller
             ->first();
 
         if ($next) {
+            $nextSort = $next->sort_order;
             $next->update(['sort_order' => $current]);
-            $gallery->update(['sort_order' => $next->sort_order]);
+            $gallery->update(['sort_order' => $nextSort]);
         }
 
         return redirect()->back();
