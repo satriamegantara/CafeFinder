@@ -51,10 +51,6 @@ class MenuItemController extends Controller
             'images.*' => 'image',
         ]);
 
-        if (!empty($validated['images'])) {
-            $menuItem->update($validated);
-        }
-
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
                 $menuItem->images()->create([

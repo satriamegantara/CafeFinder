@@ -234,42 +234,21 @@
             <table class="table" style="font-size: 0.875rem;">
                 <thead>
                     <tr>
-                        <th style="width: 35%;">Nama</th>
-                        <th>Kategori</th>
-                        <th>Harga</th>
-                        <th>Status</th>
+                        <th style="text-align: center;">Foto</th>
                         <th style="text-align: right;">Aksi</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach($cafe->menuItems as $item)
-                    <tr id="menu-row-{{ $item->id }}">
-                        <td>
-                            <div style="font-weight: 700; color: var(--gray-800);">{{ $item->name }}</div>
-                            @if($item->description)
-                            <div style="font-size: 0.775rem; color: var(--gray-400); margin-top: 0.1rem;">{{ $item->description }}</div>
-                            @endif
-                            @if($item->images->count() > 0)
-                            <div style="font-size: 0.75rem; color: var(--gray-400); margin-top: 0.25rem;">
-                                <i class="fas fa-images"></i> {{ $item->images->count() }} foto
+                    <tr id="menu-row-{{ $item->id }}" style="vertical-align: middle;">
+                        <td style="text-align: center;">
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; justify-content: center;">
+                                @foreach($item->images as $img)
+                                <div style="width: 80px; height: 80px; border-radius: 10px; overflow: hidden; border: 1px solid var(--gray-100); box-shadow: 0 1px 3px rgba(0,0,0,0.06);">
+                                    <img src="{{ $img->image_url }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                </div>
+                                @endforeach
                             </div>
-                            @endif
-                        </td>
-                        <td>
-                            @php
-                                $catColors = ['Minuman'=>'#3B82F6','Makanan'=>'#10B981','Snack'=>'#F59E0B','Dessert'=>'#EC4899'];
-                            @endphp
-                            <span style="display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.65rem; border-radius: 20px; font-size: 0.775rem; font-weight: 700; background: {{ $catColors[$item->category] ?? '#6B7280' }}18; color: {{ $catColors[$item->category] ?? '#6B7280' }};">
-                                {{ $item->category }}
-                            </span>
-                        </td>
-                        <td style="font-weight: 700; color: var(--gray-700);">Rp {{ number_format($item->price, 0, ',', '.') }}</td>
-                        <td>
-                            @if($item->is_available)
-                                <span style="padding: 0.2rem 0.65rem; border-radius: 20px; font-size: 0.775rem; font-weight: 700; background: rgba(16,185,129,0.1); color: #059669;">● Tersedia</span>
-                            @else
-                                <span style="padding: 0.2rem 0.65rem; border-radius: 20px; font-size: 0.775rem; font-weight: 700; background: rgba(107,114,128,0.1); color: #6B7280;">● Habis</span>
-                            @endif
                         </td>
                         <td style="text-align: right;">
                             <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
@@ -277,7 +256,7 @@
                                     <i class="fas fa-edit"></i>
                                 </button>
                                 <form action="{{ route('admin.menus.destroy', [$cafe, $item]) }}" method="POST" style="display: inline;"
-                                      onsubmit="return confirm('Hapus menu {{ $item->name }}?')">
+                                      onsubmit="return confirm('Hapus menu ini beserta semua fotonya?')">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="btn" style="font-size: 0.75rem; padding: 0.4rem 0.85rem; border-radius: 8px; background: rgba(239,68,68,0.08); color: #DC2626; border: 1px solid rgba(239,68,68,0.15);">
                                         <i class="fas fa-trash"></i>
@@ -286,28 +265,8 @@
                             </div>
                             {{-- Inline edit form (foto saja) --}}
                             <div id="edit-form-{{ $item->id }}" style="display: none; margin-top: 1rem; text-align: left;">
-                                <form action="{{ route('admin.menus.update', [$cafe, $item]) }}" method="POST" enctype="multipart/form-data">
+                                <form action="{{ route('admin.menus.update', [$cafe, $item]) }}" method="POST" enctype="multipart/form-data" id="edit-menu-form-{{ $item->id }}">
                                     @csrf @method('PUT')
-
-                                    {{-- Existing photos --}}
-                                    @if($item->images->count() > 0)
-                                    <div style="margin-bottom: 0.75rem;">
-                                        <label class="form-label" style="font-size: 0.8rem;">Foto Saat Ini</label>
-                                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                                            @foreach($item->images as $img)
-                                            <div style="position: relative; width: 70px; height: 70px; border-radius: 8px; overflow: hidden; border: 1px solid var(--gray-100);">
-                                                <img src="{{ $img->image_url }}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                <form action="{{ route('admin.menus.images.destroy', [$item, $img]) }}" method="POST" style="position: absolute; top: 2px; right: 2px;" onsubmit="return confirm('Hapus foto ini?')">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" style="background: rgba(239,68,68,0.9); color: white; border: none; width: 20px; height: 20px; border-radius: 50%; cursor: pointer; font-size: 0.6rem; display: flex; align-items: center; justify-content: center;">
-                                                        <i class="fas fa-times"></i>
-                                                    </button>
-                                                </form>
-                                            </div>
-                                            @endforeach
-                                        </div>
-                                    </div>
-                                    @endif
 
                                     <div style="margin-bottom: 0.75rem;">
                                         <label class="form-label" style="font-size: 0.8rem;">Tambah Foto Baru <span style="color: var(--gray-400); font-weight: 400;">(opsional, bisa lebih dari 1)</span></label>
