@@ -15,12 +15,31 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $period   = $request->input('period', 'monthly');
-        $year     = $request->input('year', now()->year);
-        $month    = $request->input('month', now()->month);
+        // ── Parameter Laporan sesuai SRS ──────────────────────────────────
+        $period     = $request->get('period', 'monthly');
+        $reportType = $request->get('type', 'all'); // pengguna, cafe, rating, filter, all
+        $date       = $request->get('date', now()->format('Y-m-d'));
+        $month      = $request->get('month', now()->month);
+        $year       = $request->get('year', now()->year);
 
-        // ── Rentang tanggal berdasarkan pilihan periode ─────────────────────
-        [$startDate, $endDate, $days] = $this->dateRange($period, $year, $month);
+        // ── Penentuan Rentang Tanggal ─────────────────────────────────────
+        if ($period === 'daily') {
+            $startDate = Carbon::parse($date)->startOfDay();
+            $endDate   = Carbon::parse($date)->endOfDay();
+            $days      = 1;
+        } elseif ($period === 'weekly') {
+            $startDate = now()->startOfWeek();
+            $endDate   = now()->endOfWeek();
+            $days      = 7;
+        } elseif ($period === 'yearly') {
+            $startDate = Carbon::create($year, 1, 1)->startOfYear();
+            $endDate   = Carbon::create($year, 12, 31)->endOfYear();
+            $days      = 365;
+        } else { // monthly
+            $startDate = Carbon::create($year, $month, 1)->startOfMonth();
+            $endDate   = Carbon::create($year, $month, 1)->endOfMonth();
+            $days      = Carbon::create($year, $month, 1)->daysInMonth;
+        }
 
         // ── Ringkasan statistik utama ─────────────────────────────────────
         $summary = [
@@ -64,23 +83,42 @@ class ReportController extends Controller
             )
             ->where('action', 'search')
             ->whereNotNull('properties')
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) IS NOT NULL")
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) != 'null'")
+            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) != ''")
             ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('keyword')
             ->orderByDesc('count')
             ->take(5)
-            ->get()
-            ->filter(fn($r) => filled($r->keyword) && $r->keyword !== 'null');
+            ->get();
 
-        // ── Review per bulan (12 bulan terakhir untuk chart trend) ────────
-        $reviewTrend = Review::selectRaw('YEAR(created_at) as year, MONTH(created_at) as month, COUNT(*) as count')
-            ->where('created_at', '>=', now()->subMonths(12)->startOfMonth())
-            ->groupByRaw('YEAR(created_at), MONTH(created_at)')
-            ->orderByRaw('YEAR(created_at), MONTH(created_at)')
-            ->get()
-            ->map(fn($r) => [
-                'label' => Carbon::create($r->year, $r->month, 1)->translatedFormat('M Y'),
-                'count' => $r->count,
-            ]);
+        // ── Tren Review (Dinamis sesuai Filter) (TC-060) ──────────────────
+        $reviewTrend = [];
+        if ($period === 'yearly') {
+            // Jika tahunan, tampilkan Jan - Des tahun tersebut
+            for ($m = 1; $m <= 12; $m++) {
+                $d = Carbon::create($year, $m, 1);
+                $count = Review::whereYear('created_at', $year)
+                                ->whereMonth('created_at', $m)
+                                ->count();
+                $reviewTrend[] = [
+                    'label' => $d->translatedFormat('M'),
+                    'count' => $count
+                ];
+            }
+        } else {
+            // Selain itu, tampilkan 12 bulan terakhir mundur dari $endDate
+            for ($i = 11; $i >= 0; $i--) {
+                $d = $endDate->copy()->subMonths($i);
+                $count = Review::whereYear('created_at', $d->year)
+                                ->whereMonth('created_at', $d->month)
+                                ->count();
+                $reviewTrend[] = [
+                    'label' => $d->translatedFormat('M Y'),
+                    'count' => $count,
+                ];
+            }
+        }
 
         // ── Distribusi rating (1–5 bintang) ───────────────────────────────
         $ratingDistribution = Review::select('rating', DB::raw('COUNT(*) as count'))
@@ -112,24 +150,13 @@ class ReportController extends Controller
             'ratingDist',
             'dateLabels',
             'loginCounts',
-            'period',
-            'year',
             'month',
+            'year',
+            'period',
+            'reportType',
+            'date',
+            'endDate',
         ));
     }
 
-    // ── Private helpers ────────────────────────────────────────────────────
-
-    private function dateRange(string $period, int $year, int $month): array
-    {
-        return match ($period) {
-            'weekly'  => [now()->startOfWeek(), now()->endOfWeek(), 7],
-            'yearly'  => [Carbon::create($year)->startOfYear(), Carbon::create($year)->endOfYear(), 365],
-            default   => [  // monthly
-                Carbon::create($year, $month)->startOfMonth(),
-                Carbon::create($year, $month)->endOfMonth(),
-                Carbon::create($year, $month)->daysInMonth,
-            ],
-        };
-    }
 }

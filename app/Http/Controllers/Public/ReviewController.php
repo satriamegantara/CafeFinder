@@ -32,35 +32,39 @@ class ReviewController extends Controller
 
         $existingReview = Review::where('cafe_id', $cafeIdValue)
             ->where('user_id', auth()->id())
-            ->exists();
+            ->first();
 
-        if ($existingReview) {
-            return back()->withErrors(['error' => 'Anda sudah memberikan review untuk kafe ini.']);
-        }
-
-        $imagePath = null;
+        $imagePath = $existingReview?->image;
         if ($request->hasFile('image')) {
             $imagePath = $request->file('image')->store('reviews', 'public');
         }
 
         try {
-            Review::create([
-                'cafe_id' => $cafeIdValue,
-                'user_id' => auth()->id(),
-                'rating' => $request->rating,
-                'comment' => $request->comment,
-                'image' => $imagePath,
-                'status' => 'approved',
-            ]);
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() === '23000' || str_contains($e->getMessage(), 'UNIQUE') || str_contains($e->getMessage(), 'Duplicate')) {
-                return back()->withErrors(['error' => 'Anda sudah memberikan review untuk kafe ini.']);
+            if ($existingReview) {
+                $existingReview->update([
+                    'rating' => $request->rating,
+                    'comment' => $request->comment,
+                    'image' => $imagePath,
+                    'status' => 'approved',
+                ]);
+                $message = 'Review berhasil diperbarui!';
+            } else {
+                Review::create([
+                    'cafe_id' => $cafeIdValue,
+                    'user_id' => auth()->id(),
+                    'rating' => $request->rating,
+                    'comment' => $request->comment,
+                    'image' => $imagePath,
+                    'status' => 'approved',
+                ]);
+                $message = 'Review berhasil ditambahkan!';
             }
+        } catch (\Illuminate\Database\QueryException $e) {
             throw $e;
         }
 
         $cafe->calculateRating();
 
-        return back()->with('success', 'Review berhasil ditambahkan!');
+        return back()->with('success', $message);
     }
 }
