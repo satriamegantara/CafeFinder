@@ -134,13 +134,31 @@
     </a>
 </div>
 
+@if($cafe->trashed())
+<div class="alert alert-warning" style="margin-bottom: 1.5rem; border-radius: 12px;">
+    <i class="fas fa-exclamation-triangle"></i> Kafe ini telah dihapus (soft-delete). <br>
+    <form action="{{ route('admin.cafes.restore', $cafe) }}" method="POST" style="display: inline;">
+        @csrf
+        <button type="submit" class="btn btn-sm" style="background: rgba(245,158,11,0.15); color: #D97706; border: none; padding: 0.3rem 0.75rem; border-radius: 8px;">
+            <i class="fas fa-undo"></i> Pulihkan
+        </button>
+    </form>
+    <form action="{{ route('admin.cafes.force-delete', $cafe) }}" method="POST" style="display: inline;" onsubmit="return confirm('Hapus permanen? Data tidak bisa dikembalikan.')">
+        @csrf
+        <button type="submit" class="btn btn-sm" style="background: rgba(239,68,68,0.15); color: #DC2626; border: none; padding: 0.3rem 0.75rem; border-radius: 8px; margin-left: 0.5rem;">
+            <i class="fas fa-trash"></i> Hapus Permanen
+        </button>
+    </form>
+</div>
+@endif
+
 <div class="cafe-detail-grid">
     {{-- Left Column - Cafe Info --}}
     <div>
         <div class="cafe-image-card">
-            <img src="{{ $cafe->image ?? 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=600' }}"
-                 alt="{{ $cafe->name }}"
-                 class="cafe-image">
+            <img src="{{ $cafe->image_url }}"
+                  alt="{{ $cafe->name }}"
+                  class="cafe-image">
             <div class="cafe-info-card">
                 <h2 class="cafe-title">{{ $cafe->name }}</h2>
 
@@ -150,7 +168,7 @@
                         {{ number_format($cafe->average_rating, 1) }}
                     </div>
                     <span class="cafe-rating-count">({{ $cafe->review_count }} review)</span>
-                    <span class="badge badge-neutral">{{ $cafe->status === 'active' ? 'Aktif' : 'Tidak Aktif' }}</span>
+                    <span class="badge badge-neutral">{{ $cafe->status === 'active' ? 'Aktif' : ($cafe->status === 'pending' ? 'Pending' : 'Tidak Aktif') }}</span>
                 </div>
 
                 <div class="cafe-meta">
@@ -250,7 +268,7 @@
                             {{ substr($review->user->name, 0, 1) }}
                         </div>
                         <div>
-                            <div style="font-weight: 600; color: var(--gray-800);">{{ $review->user->name }}</div>
+                            <div style="font-weight: 600; color: var(--gray-800);">                            {{ $review->user->name ?? 'Pengguna Dihapus' }}</div>
                             <div style="font-size: 0.75rem; color: var(--gray-400);">{{ $review->created_at->format('d M Y') }}</div>
                         </div>
                     </div>

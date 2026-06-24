@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -8,7 +9,9 @@
     <link rel="icon" type="image/png" href="{{ asset('icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600;9..40,700&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <style>
         :root {
@@ -52,7 +55,12 @@
             -webkit-font-smoothing: antialiased;
         }
 
-        h1, h2, h3, h4, h5, h6 {
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
             font-family: 'DM Sans', sans-serif;
             font-weight: 700;
             color: var(--gray-800);
@@ -88,7 +96,6 @@
         .sidebar-brand-icon {
             width: 44px;
             height: 44px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
             border-radius: 14px;
             display: flex;
             align-items: center;
@@ -363,10 +370,25 @@
             margin-bottom: 1rem;
         }
 
-        .stat-icon.primary { background: linear-gradient(135deg, rgba(74, 52, 42, 0.15) 0%, rgba(74, 52, 42, 0.08) 100%); color: var(--primary); }
-        .stat-icon.success { background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%); color: var(--success); }
-        .stat-icon.warning { background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.08) 100%); color: var(--warning); }
-        .stat-icon.danger { background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.08) 100%); color: var(--danger); }
+        .stat-icon.primary {
+            background: linear-gradient(135deg, rgba(74, 52, 42, 0.15) 0%, rgba(74, 52, 42, 0.08) 100%);
+            color: var(--primary);
+        }
+
+        .stat-icon.success {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.08) 100%);
+            color: var(--success);
+        }
+
+        .stat-icon.warning {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.08) 100%);
+            color: var(--warning);
+        }
+
+        .stat-icon.danger {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.15) 0%, rgba(239, 68, 68, 0.08) 100%);
+            color: var(--danger);
+        }
 
         .stat-value {
             font-size: 2rem;
@@ -466,11 +488,30 @@
             font-weight: 600;
         }
 
-        .badge-success { background: rgba(16, 185, 129, 0.12); color: #059669; }
-        .badge-warning { background: rgba(245, 158, 11, 0.12); color: #D97706; }
-        .badge-danger { background: rgba(239, 68, 68, 0.12); color: #DC2626; }
-        .badge-primary { background: rgba(74, 52, 42, 0.1); color: var(--primary); }
-        .badge-neutral { background: var(--gray-100); color: var(--gray-600); }
+        .badge-success {
+            background: rgba(16, 185, 129, 0.12);
+            color: #059669;
+        }
+
+        .badge-warning {
+            background: rgba(245, 158, 11, 0.12);
+            color: #D97706;
+        }
+
+        .badge-danger {
+            background: rgba(239, 68, 68, 0.12);
+            color: #DC2626;
+        }
+
+        .badge-primary {
+            background: rgba(74, 52, 42, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-neutral {
+            background: var(--gray-100);
+            color: var(--gray-600);
+        }
 
         /* Tables */
         .table {
@@ -616,29 +657,47 @@
         .top-bar {
             display: flex;
             justify-content: space-between;
-            align-items: flex-end; /* Paksa turun sejajar dasar judul */
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
             margin-bottom: 2.5rem;
         }
 
-        .top-bar-right {
+        .top-bar form.search-bar {
             display: flex;
             align-items: center;
+            gap: 0.5rem;
+        }
+
+        .d-flex {
+            display: flex;
+        }
+
+        .align-center {
+            align-items: center;
+        }
+
+        .justify-between {
+            justify-content: space-between;
+        }
+
+        .gap-2 {
             gap: 1rem;
         }
 
-        .d-flex { display: flex; }
-        .align-center { align-items: center; }
-        .justify-between { justify-content: space-between; }
-        .gap-2 { gap: 1rem; }
-        .gap-3 { gap: 1.5rem; }
+        .gap-3 {
+            gap: 1.5rem;
+        }
     </style>
     @stack('styles')
 </head>
+
 <body>
     <aside class="sidebar">
         <div class="sidebar-brand">
             <div class="sidebar-brand-icon">
-                <img src="{{ asset('icon.png') }}" alt="CafeFinder" style="width: 100%; height: 100%; object-fit: contain;">
+                <img src="{{ asset('icon.png') }}" alt="CafeFinder"
+                    style="width: 100%; height: 100%; object-fit: contain;">
             </div>
             <span>CafeFinder</span>
         </div>
@@ -647,23 +706,28 @@
             <div class="sidebar-section">
                 <div class="sidebar-section-title">Menu Utama</div>
             </div>
-            <a href="{{ route('admin.dashboard') }}" class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <a href="{{ route('admin.dashboard') }}"
+                class="{{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
                 <i class="fas fa-chart-pie"></i>
                 Dashboard
             </a>
-            <a href="{{ route('admin.cafes.index') }}" class="{{ request()->routeIs('admin.cafes.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.cafes.index') }}"
+                class="{{ request()->routeIs('admin.cafes.*') ? 'active' : '' }}">
                 <i class="fas fa-store"></i>
                 Kelola Kafe
             </a>
-            <a href="{{ route('admin.reviews.index') }}" class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.reviews.index') }}"
+                class="{{ request()->routeIs('admin.reviews.*') ? 'active' : '' }}">
                 <i class="fas fa-star"></i>
                 Kelola Review
             </a>
-            <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.users.index') }}"
+                class="{{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
                 <i class="fas fa-users"></i>
                 Kelola User
             </a>
-            <a href="{{ route('admin.reports.index') }}" class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.reports.index') }}"
+                class="{{ request()->routeIs('admin.reports.*') ? 'active' : '' }}">
                 <i class="fas fa-chart-line"></i>
                 Laporan
             </a>
@@ -687,7 +751,9 @@
                     <div class="sidebar-user-role">Administrator</div>
                 </div>
                 <div class="sidebar-user-actions">
-                    <a href="{{ route('logout') }}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();" title="Logout">
+                    <a href="{{ route('logout') }}"
+                        onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                        title="Logout">
                         <i class="fas fa-sign-out-alt"></i>
                     </a>
                 </div>
@@ -727,13 +793,13 @@
     </main>
 
     <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            document.querySelectorAll('.alert').forEach(function(alert) {
-                setTimeout(function() {
+        document.addEventListener('DOMContentLoaded', function () {
+            document.querySelectorAll('.alert').forEach(function (alert) {
+                setTimeout(function () {
                     alert.style.opacity = '0';
                     alert.style.transform = 'translateY(-10px)';
                     alert.style.transition = 'all 0.3s ease';
-                    setTimeout(function() { alert.remove(); }, 300);
+                    setTimeout(function () { alert.remove(); }, 300);
                 }, 5000);
             });
         });
@@ -744,4 +810,5 @@
     </script>
     @stack('scripts')
 </body>
+
 </html>

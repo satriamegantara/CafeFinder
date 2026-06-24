@@ -400,6 +400,6 @@ class CafeApiController extends Controller
         }
 
         // Fallback to web session auth
-        return auth()->check() ? auth()->user() : null;
+        return auth()->guard('web')->check() ? auth()->guard('web')->user() : null;
     }
 }

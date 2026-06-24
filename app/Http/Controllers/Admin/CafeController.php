@@ -7,6 +7,7 @@ use App\Models\ActivityLog;
 use App\Models\Cafe;
 use App\Models\Facility;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class CafeController extends Controller
 {
@@ -14,10 +15,14 @@ class CafeController extends Controller
     {
         $query = Cafe::withTrashed();
 
-        // Filter berdasarkan pencarian
+        // Filter berdasarkan pencarian (grouped agar tidak konflik dengan filter lain)
         if ($request->filled('search')) {
-            $query->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('address', 'like', '%' . $request->search . '%');
+            $search = $request->search;
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', '%' . $search . '%')
+                  ->orWhere('address', 'like', '%' . $search . '%')
+                  ->orWhere('city', 'like', '%' . $search . '%');
+            });
         }
 
         // Filter berdasarkan status
@@ -34,7 +39,7 @@ class CafeController extends Controller
             }
         }
 
-        $cafes = $query->latest()->paginate(10);
+        $cafes = $query->latest()->paginate(10)->withQueryString();
 
         return view('admin.cafes.index', compact('cafes'));
     }
@@ -60,6 +65,8 @@ class CafeController extends Controller
             'opening_hours' => 'nullable|string|max:100',
             'image' => 'nullable|url',
             'status' => 'required|in:active,pending,inactive',
+            'facilities' => 'nullable|array',
+            'facilities.*' => 'integer|exists:facilities,id',
         ], [
             'name.required' => 'Nama kafe wajib diisi.',
             'address.required' => 'Alamat kafe wajib diisi.',
@@ -69,6 +76,7 @@ class CafeController extends Controller
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
             'image.url' => 'URL gambar tidak valid.',
+            'facilities.*.exists' => 'Fasilitas yang dipilih tidak valid.',
         ]);
 
         $validated['status'] = $validated['status'] ?? 'pending';
@@ -90,9 +98,12 @@ class CafeController extends Controller
         return redirect()->route('admin.cafes.index')->with('success', 'Kafe berhasil ditambahkan!');
     }
 
-    public function show(Cafe $cafe)
+    public function show($id)
     {
-        $cafe->load(['facilities', 'reviews.user']);
+        $cafe = Cafe::withTrashed()
+            ->with(['facilities', 'reviews.user'])
+            ->findOrFail($id);
+
         return view('admin.cafes.show', compact('cafe'));
     }
 
@@ -119,7 +130,7 @@ class CafeController extends Controller
             'opening_hours' => 'nullable|string|max:100',
             'image' => 'nullable|url',
             'status' => 'required|in:active,pending,inactive',
-            'facilities' => 'array',
+            'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [
             'name.required' => 'Nama kafe wajib diisi.',
@@ -134,11 +145,8 @@ class CafeController extends Controller
 
         $cafe->update($validated);
 
-        if (isset($validated['facilities'])) {
-            $cafe->facilities()->sync($validated['facilities']);
-        } else {
-            $cafe->facilities()->detach();
-        }
+        $facilityIds = $request->input('facilities', []);
+        $cafe->facilities()->sync($facilityIds);
 
         ActivityLog::record(
             'edit_cafe',
@@ -203,6 +211,19 @@ class CafeController extends Controller
             $cafe->id,
             ['name' => $cafe->name]
         );
+
+        // Detach semua relasi sebelum force delete
+        $cafe->facilities()->detach();
+        $cafe->galleries()->each(fn($g) => Storage::disk('public')->delete($g->image));
+        $cafe->menuItems()->each(function ($menuItem) {
+            foreach ($menuItem->images as $image) {
+                if (Storage::disk('public')->exists($image->image_path)) {
+                    Storage::disk('public')->delete($image->image_path);
+                }
+            }
+            $menuItem->delete();
+        });
+        $cafe->reviews()->each(fn($r) => $r->delete());
 
         $cafe->forceDelete();
         return redirect()->route('admin.cafes.trashed')->with('success', 'Kafe berhasil dihapus permanen!');

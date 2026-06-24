@@ -88,6 +88,15 @@
                 </div>
 
                 <div class="form-group">
+                    <label class="form-label">Status *</label>
+                    <select name="status" class="form-control" required>
+                        <option value="active" {{ old('status', 'pending') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="pending" {{ old('status', 'pending') === 'pending' ? 'selected' : '' }}>Pending</option>
+                        <option value="inactive" {{ old('status', 'pending') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
                     <label class="form-label">Jam Buka</label>
                     <input type="text" name="opening_hours" class="form-control" value="{{ old('opening_hours') }}" placeholder="08:00 - 22:00">
                 </div>

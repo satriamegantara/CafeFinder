@@ -754,6 +754,149 @@ body {
 .menu-item-unavailable {
     opacity: 0.5;
 }
+
+/* Menu photo carousel styles */
+.menu-carousel {
+    position: relative;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border-radius: 16px;
+    border: 1px solid rgba(74, 52, 42, 0.08);
+    background: var(--gray-100);
+}
+
+.menu-carousel.track {
+    display: flex;
+    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    height: 100%;
+}
+
+.menu-carousel.slide {
+    min-width: 100%;
+    flex-shrink: 0;
+    position: relative;
+}
+
+.menu-carousel.slide img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    display: block;
+}
+
+.menu-carousel-slide-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: linear-gradient(to top, rgba(37, 23, 16, 0.85) 0%, transparent 100%);
+    padding: 2rem 1.25rem 1.25rem;
+    color: var(--white);
+}
+
+.menu-carousel-slide-name {
+    font-size: 1.1rem;
+    font-weight: 800;
+    margin: 0 0 0.25rem 0;
+    color: var(--white);
+}
+
+.menu-carousel-slide-price {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 0 0 0.35rem 0;
+}
+
+.menu-carousel-slide-desc {
+    font-size: 0.85rem;
+    color: rgba(255,255,255,0.85);
+    margin: 0;
+    line-height: 1.4;
+}
+
+.menu-carousel-nav {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255,255,255,0.9);
+    color: var(--coffee-dark);
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 2;
+}
+
+.menu-carousel-nav:hover {
+    background: var(--white);
+    transform: translateY(-50%) scale(1.05);
+}
+
+.menu-carousel-nav.prev {
+    left: 0.75rem;
+}
+
+.menu-carousel-nav.next {
+    right: 0.75rem;
+}
+
+.menu-carousel-dots {
+    display: flex;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 1rem 0 0;
+}
+
+.menu-carousel-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: rgba(74, 52, 42, 0.15);
+    transition: all 0.3s;
+    cursor: pointer;
+}
+
+.menu-carousel-dot.active {
+    background: var(--primary);
+    width: 22px;
+    border-radius: 4px;
+}
+
+.menu-carousel-unavailable {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: var(--white);
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.3rem 0.75rem;
+    border-radius: 50px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    z-index: 2;
+}
+
+.menu-carousel-empty {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--gray-500);
+}
+
+.menu-carousel-empty i {
+    font-size: 3rem;
+    color: var(--gray-300);
+    margin-bottom: 1rem;
+    display: block;
+}
 </style>
 {{-- Leaflet JS CSS --}}
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -1096,29 +1239,54 @@ body {
 
         <div class="menu-modal-body" id="menuContainer">
             @forelse($cafe->menuItems as $item)
-            <div class="menu-item-card {{ $item->is_available ? '' : 'menu-item-unavailable' }}" data-category="{{ $item->category }}">
-                <div class="menu-item-info">
-                    <h4 class="menu-item-name">
-                        {{ $item->name }}
-                        @if(!$item->is_available)
-                        <span style="font-size: 0.7rem; padding: 0.15rem 0.5rem; background: var(--gray-200); color: var(--gray-600); border-radius: 12px; font-weight: 600;">Habis</span>
-                        @endif
-                    </h4>
-                    @if($item->description)
-                    <p class="menu-item-desc">{{ $item->description }}</p>
-                    @endif
-                    <div class="menu-item-price">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+            <div class="menu-carousel {{ $item->is_available ? '' : 'menu-item-unavailable' }}" data-category="{{ $item->category }}">
+                <div class="track">
+                    @forelse($item->images as $img)
+                    <div class="slide">
+                        <img src="{{ $img->image_url }}" alt="{{ $item->name }}">
+                        <div class="menu-carousel-slide-overlay">
+                            <h4 class="menu-carousel-slide-name">
+                                {{ $item->name }}
+                                @if(!$item->is_available)
+                                <span class="menu-carousel-unavailable">Habis</span>
+                                @endif
+                            </h4>
+                            <div class="menu-carousel-slide-price">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                            @if($loop->first && $item->description)
+                            <p class="menu-carousel-slide-desc">{{ Str::limit($item->description, 100) }}</p>
+                            @endif
+                        </div>
+                    </div>
+                    @empty
+                    <div class="slide">
+                        <img src="https://images.unsplash.com/photo-1512838243191-e81e8f66f199?w=600&h=400&fit=crop" alt="{{ $item->name }}">
+                        <div class="menu-carousel-slide-overlay">
+                            <h4 class="menu-carousel-slide-name">
+                                {{ $item->name }}
+                                @if(!$item->is_available)
+                                <span class="menu-carousel-unavailable">Habis</span>
+                                @endif
+                            </h4>
+                            <div class="menu-carousel-slide-price">Rp {{ number_format($item->price, 0, ',', '.') }}</div>
+                            @if($item->description)
+                            <p class="menu-carousel-slide-desc">{{ Str::limit($item->description, 100) }}</p>
+                            @endif
+                        </div>
+                    </div>
+                    @endforelse
                 </div>
+                <button class="menu-carousel-nav prev" onclick="slideCarousel(this, -1)" style="display:none;"><i class="fas fa-chevron-left"></i></button>
+                <button class="menu-carousel-nav next" onclick="slideCarousel(this, 1)" style="display:none;"><i class="fas fa-chevron-right"></i></button>
             </div>
             @empty
-            <div style="text-align: center; padding: 3rem 1rem;">
-                <i class="fas fa-file-alt" style="font-size: 2.5rem; color: var(--gray-300); margin-bottom: 1rem;"></i>
-                <p style="color: var(--gray-500); font-weight: 600;">Belum ada data menu.</p>
+            <div class="menu-carousel-empty">
+                <i class="fas fa-utensils"></i>
+                <p style="color: var(--gray-500); font-weight: 600;">Belum ada data menu untuk kafe ini.</p>
             </div>
             @endforelse
             
             <div id="emptyMenuState" style="display: none; text-align: center; padding: 3rem 1rem;">
-                <i class="fas fa-search" style="font-size: 2.5rem; color: var(--gray-300); margin-bottom: 1rem;"></i>
+                <i class="fas fa-search" style="font-size: 2.5rem; color: var(--gray-300); margin-bottom: 1rem; display: block;"></i>
                 <p style="color: var(--gray-500); font-weight: 600;">Menu untuk kategori ini belum tersedia.</p>
             </div>
         </div>
@@ -1324,7 +1492,22 @@ body {
     // Modal Menu Functions
     function openMenuModal() {
         document.body.style.overflow = 'hidden'; // Prevent scrolling background
-        document.getElementById('menuModal').classList.add('active');
+        const modal = document.getElementById('menuModal');
+        modal.classList.add('active');
+
+        // Setup carousels: show/hide nav buttons based on slide count
+        modal.querySelectorAll('.menu-carousel').forEach(carousel => {
+            const track = carousel.querySelector('.track');
+            const slides = track.querySelectorAll('.slide');
+            const total = slides.length;
+
+            if (total > 1) {
+                const prevBtn = carousel.querySelector('.menu-carousel-nav.prev');
+                const nextBtn = carousel.querySelector('.menu-carousel-nav.next');
+                prevBtn.style.display = 'flex';
+                nextBtn.style.display = 'flex';
+            }
+        });
     }
 
     function closeMenuModal() {
@@ -1368,12 +1551,12 @@ body {
         btnElement.classList.add('active');
 
         // Filter items
-        const items = document.querySelectorAll('.menu-item-card');
+        const items = document.querySelectorAll('.menu-carousel');
         let visibleCount = 0;
 
         items.forEach(item => {
             if (category === 'all' || item.dataset.category === category) {
-                item.style.display = 'flex';
+                item.style.display = '';
                 visibleCount++;
             } else {
                 item.style.display = 'none';
@@ -1382,6 +1565,24 @@ body {
 
         // Show empty state if no items
         document.getElementById('emptyMenuState').style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+
+    function slideCarousel(btn, direction) {
+        const carousel = btn.closest('.menu-carousel');
+        const track = carousel.querySelector('.track');
+        const slides = carousel.querySelectorAll('.slide');
+        const total = slides.length;
+
+        if (total <= 1) {
+            return;
+        }
+
+        // Get current index from dataset
+        let current = parseInt(carousel.dataset.currentSlide || '0', 10);
+        current = (current + direction + total) % total;
+        carousel.dataset.currentSlide = current;
+
+        track.style.transform = `translateX(-${current * 100}%)`;
     }
 </script>
 @endpush
