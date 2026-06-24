@@ -20,8 +20,8 @@ class CafeController extends Controller
             $search = $request->search;
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('address', 'like', '%' . $search . '%')
-                  ->orWhere('city', 'like', '%' . $search . '%');
+                    ->orWhere('address', 'like', '%' . $search . '%')
+                    ->orWhere('city', 'like', '%' . $search . '%');
             });
         }
 
@@ -62,7 +62,7 @@ class CafeController extends Controller
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
             'image_file' => 'nullable|image',
-'status' => 'required|in:active,inactive',
+            'status' => 'required|in:active,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [

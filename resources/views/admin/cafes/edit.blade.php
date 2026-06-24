@@ -296,17 +296,59 @@
 </div>
 
 @push('styles')
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 <style>
-.hidden-form { display: none !important; }
+    .hidden-form { display: none !important; }
+    .leaflet-container { cursor: crosshair; }
 </style>
 @endpush
 
+
 @push('scripts')
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-function toggleEdit(id) {
-    const form = document.getElementById('edit-form-' + id);
-    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-}
+    // Initialize map
+    const initialLat = {{ $cafe->latitude ?? -7.4150 }};
+    const initialLng = {{ $cafe->longitude ?? 109.2450 }};
+    const map = L.map('admin-map').setView([initialLat, initialLng], 15);
+    
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let marker = L.marker([initialLat, initialLng]).addTo(map);
+
+    function setLocation(lat, lng) {
+        if (marker) map.removeLayer(marker);
+        marker = L.marker([lat, lng]).addTo(map);
+        map.setView([lat, lng], 16);
+        document.getElementById('lat_field').value = lat.toFixed(8);
+        document.getElementById('lng_field').value = lng.toFixed(8);
+    }
+
+    map.on('click', function(e) {
+        setLocation(e.latlng.lat, e.latlng.lng);
+    });
+
+    function extractCoords() {
+        const url = document.getElementById('gmaps_url').value;
+        if (!url) return;
+
+        // Regex for coordinates in URL
+        const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+        const match = url.match(regex);
+
+        if (match) {
+            setLocation(parseFloat(match[1]), parseFloat(match[2]));
+        } else {
+            alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+        }
+    }
+
+    function toggleEdit(id) {
+        const form = document.getElementById('edit-form-' + id);
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+    }
 </script>
 @endpush
 
