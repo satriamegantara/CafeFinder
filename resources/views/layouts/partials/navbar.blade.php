@@ -63,11 +63,6 @@
                     <!-- Guest Actions -->
                     <div class="d-flex align-center gap-3"
                         style="margin-left: 0.75rem; padding-left: 1.25rem; border-left: 1.5px solid rgba(74, 52, 42, 0.1);">
-                        <a href="{{ route('login') }}"
-                            style="color: var(--coffee-dark); opacity: 0.8; transition: opacity 0.2s; padding: 0.5rem;"
-                            onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">
-                            <i class="far fa-bookmark" style="font-size: 1.05rem;"></i>
-                        </a>
                         <a href="{{ route('login') }}" class="btn btn-ghost btn-sm"
                             style="font-weight: 600; color: var(--coffee-dark); padding: 0.5rem 1rem;">
                             Masuk

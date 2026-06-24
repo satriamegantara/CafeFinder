@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Cafe;
+use App\Models\CafeGallery;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+
+class CafeGalleryController extends Controller
+{
+    public function store(Request $request, Cafe $cafe)
+    {
+        $validated = $request->validate([
+            'images.*' => 'required|image|mimes:jpeg,png,jpg,webp|max:5120',
+            'captions.*' => 'nullable|string|max:255',
+        ]);
+
+        $maxSort = $cafe->galleries()->max('sort_order') ?? 0;
+        $uploaded = [];
+
+        if (isset($validated['images'])) {
+            foreach ($validated['images'] as $index => $file) {
+                $path = $file->store('cafes/gallery', 'public');
+                $captions = $validated['captions'][$index] ?? null;
+                
+                $gallery = CafeGallery::create([
+                    'cafe_id' => $cafe->id,
+                    'image' => $path,
+                    'caption' => $captions,
+                    'sort_order' => $maxSort + 1 + $index,
+                ]);
+                $uploaded[] = $gallery;
+            }
+        }
+
+        return redirect()->back()->with('gallery_success', count($uploaded) . ' foto berhasil ditambahkan ke galeri.');
+    }
+
+    public function updateOrder(Request $request, Cafe $cafe)
+    {
+        $request->validate([
+            'order' => 'required|array',
+            'order.*' => 'required|integer|exists:cafe_galleries,id',
+        ]);
+
+        $order = $request->input('order');
+        foreach ($order as $index => $galleryId) {
+            CafeGallery::where('id', $galleryId)->update(['sort_order' => $index]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function destroy(Cafe $cafe, CafeGallery $gallery)
+    {
+        if ($gallery->cafe_id !== $cafe->id) {
+            return redirect()->back()->with('error', 'Foto tidak ditemukan.');
+        }
+
+        Storage::disk('public')->delete($gallery->image);
+        $gallery->delete();
+
+        return redirect()->back()->with('gallery_success', 'Foto berhasil dihapus.');
+    }
+
+    public function moveUp(Cafe $cafe, CafeGallery $gallery)
+    {
+        $current = $gallery->sort_order;
+        $prev = CafeGallery::where('cafe_id', $cafe->id)
+            ->where('sort_order', '<', $current)
+            ->orderByDesc('sort_order')
+            ->first();
+
+        if ($prev) {
+            $prev->update(['sort_order' => $current]);
+            $gallery->update(['sort_order' => $prev->sort_order]);
+        }
+
+        return redirect()->back();
+    }
+
+    public function moveDown(Cafe $cafe, CafeGallery $gallery)
+    {
+        $current = $gallery->sort_order;
+        $next = CafeGallery::where('cafe_id', $cafe->id)
+            ->where('sort_order', '>', $current)
+            ->orderBy('sort_order')
+            ->first();
+
+        if ($next) {
+            $next->update(['sort_order' => $current]);
+            $gallery->update(['sort_order' => $next->sort_order]);
+        }
+
+        return redirect()->back();
+    }
+}

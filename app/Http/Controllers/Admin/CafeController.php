@@ -53,6 +53,7 @@ class CafeController extends Controller
             'city' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|min:-90|max:90',
             'longitude' => 'nullable|numeric|min:-180|max:180',
+            'google_maps_url' => 'nullable|url|max:500',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
@@ -99,6 +100,7 @@ class CafeController extends Controller
     {
         $facilities = Facility::all();
         $selectedFacilities = $cafe->facilities->pluck('id')->toArray();
+        $cafe->load(['facilities', 'galleries']);
         return view('admin.cafes.edit', compact('cafe', 'facilities', 'selectedFacilities'));
     }
 
@@ -110,6 +112,7 @@ class CafeController extends Controller
             'city' => 'required|string|max:100',
             'latitude' => 'nullable|numeric|min:-90|max:90',
             'longitude' => 'nullable|numeric|min:-180|max:180',
+            'google_maps_url' => 'nullable|url|max:500',
             'phone' => 'nullable|string|max:20',
             'description' => 'nullable|string|max:5000',
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],

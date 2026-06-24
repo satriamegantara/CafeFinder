@@ -17,6 +17,7 @@ class Cafe extends Model
         'city',
         'latitude',
         'longitude',
+        'google_maps_url',
         'phone',
         'description',
         'average_rating',
@@ -44,6 +45,11 @@ class Cafe extends Model
         return $this->hasMany(MenuItem::class)->orderBy('category')->orderBy('name');
     }
 
+    public function galleries(): HasMany
+    {
+        return $this->hasMany(CafeGallery::class)->orderBy('sort_order')->orderBy('id');
+    }
+
     public function facilities(): BelongsToMany
     {
         return $this->belongsToMany(Facility::class);
@@ -68,6 +74,18 @@ class Cafe extends Model
             '$$$$', '>Rp100.000' => '> Rp. 100rb',
             default => $this->price_range ?? 'Rp. 25rb - 50rb',
         };
+    }
+
+    public function getImageUrlAttribute(): string
+    {
+        $path = $this->image;
+        if (!$path) {
+            return 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800';
+        }
+        if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+            return $path;
+        }
+        return \Illuminate\Support\Facades\Storage::url($path);
     }
 
     public function calculateRating(): void

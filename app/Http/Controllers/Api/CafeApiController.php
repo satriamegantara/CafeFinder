@@ -15,74 +15,83 @@ class CafeApiController extends Controller
      */
     public function recommendations(Request $request)
     {
+        // Prioritaskan Session Auth (Web), lalu baru JWT/Token jika ada
+        $user = auth()->check() ? auth()->user() : $this->getUserFromJwt($request);
+
+        // Wizard rekomendasi hanya untuk user yang sudah login
+        if (!$user) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Anda harus login untuk menggunakan fitur rekomendasi kafe.',
+                'redirect' => route('login'),
+            ], 401);
+        }
+
         $limit = $request->get('limit', 10);
-        $user = $this->getUserFromJwt($request);
 
         $cafes = Cafe::where('status', 'active')->with('facilities')->get();
 
         $recommended = [];
 
-        // 1. Personalized collaborative/content-based filtering if user is logged in and has favorites
-        if ($user && $user->favoriteCafes()->count() > 0) {
-            $favorites = $user->favoriteCafes()->with('facilities')->get();
-            $favCafeIds = $favorites->pluck('id')->toArray();
+        // Deteksi apakah ini request dari form Wizard (Prioritaskan pencarian eksplisit)
+        $isWizardSearch = $request->has('budget') || $request->has('suasana') || $request->has('fasilitas') || $request->has('city');
 
-            // Calculate favorite vibe and facility preferences
-            $vibeCounts = [];
-            $facilityCounts = [];
-            $favCities = [];
-
-            foreach ($favorites as $fav) {
-                $favCities[] = $fav->city;
-                foreach ($fav->vibe_array as $vibe) {
-                    $vibeCounts[$vibe] = ($vibeCounts[$vibe] ?? 0) + 1;
-                }
-                foreach ($fav->facilities as $fac) {
-                    $facilityCounts[$fac->name] = ($facilityCounts[$fac->name] ?? 0) + 1;
-                }
+        // 1. Wizard Parameters Scoring (Explicit Search)
+        if ($isWizardSearch) {
+            $budget = $request->get('budget');
+            $suasana = $request->get('suasana');
+            $reqFacilities = $request->get('fasilitas');
+            if (is_string($reqFacilities) && !empty($reqFacilities)) {
+                $reqFacilities = explode(',', $reqFacilities);
+            } else {
+                $reqFacilities = [];
             }
-
-            // Get top preferences
-            arsort($vibeCounts);
-            arsort($facilityCounts);
-            $topVibes = array_slice(array_keys($vibeCounts), 0, 2);
-            $topFacilities = array_slice(array_keys($facilityCounts), 0, 3);
-            $preferredCity = count($favCities) > 0 ? array_values(array_slice(array_count_values($favCities), 0, 1, true))[0] : null;
+            $city = $request->get('city');
 
             foreach ($cafes as $cafe) {
-                // Skip already favorited cafes in recommendation list
-                if (in_array($cafe->id, $favCafeIds)) {
-                    continue;
+                $score = 10.0; // Base score
+
+                if ($city && strtolower($cafe->city) === strtolower($city)) {
+                    $score += 30.0;
                 }
 
-                $score = 0.0;
-
-                // Match city
-                if ($preferredCity && $cafe->city === $preferredCity) {
+                $budgetMap = [
+                    '$' => '<Rp25.000',
+                    '$$' => 'Rp25.000-Rp50.000',
+                    '$$$' => 'Rp50.000-Rp100.000',
+                    '$$$$' => '>Rp100.000',
+                ];
+                $mappedBudget = $budgetMap[$budget] ?? $budget;
+                if ($budget && $cafe->price_range === $mappedBudget) {
                     $score += 20.0;
                 }
 
-                // Match vibes (up to 30 points)
-                foreach ($cafe->vibe_array as $v) {
-                    if (in_array($v, $topVibes)) {
-                        $score += 15.0;
+                if ($suasana) {
+                    foreach ($cafe->vibe_array as $v) {
+                        if (stripos($v, $suasana) !== false) {
+                            $score += 20.0;
+                            break;
+                        }
                     }
                 }
 
-                // Match facilities (up to 30 points)
-                foreach ($cafe->facilities as $f) {
-                    if (in_array($f->name, $topFacilities)) {
-                        $score += 10.0;
+                if (!empty($reqFacilities)) {
+                    $matchedFacs = 0;
+                    foreach ($cafe->facilities as $f) {
+                        foreach ($reqFacilities as $rf) {
+                            if (stripos($f->name, trim($rf)) !== false || stripos($f->id, trim($rf)) !== false) {
+                                $matchedFacs++;
+                            }
+                        }
+                    }
+                    if ($matchedFacs > 0) {
+                        $score += min(20.0, ($matchedFacs / count($reqFacilities)) * 20.0);
                     }
                 }
 
-                // Match rating (up to 20 points)
-                $score += ($cafe->average_rating * 4.0);
-
-                // Ensure score is clamped between 0 and 100
+                $score += ($cafe->average_rating * 2.0);
                 $score = min(100.0, max(0.0, $score));
 
-                // Add mocked distance (e.g. 0.5km to 5.0km)
                 $distance = round(0.5 + (sin($cafe->id) + 1.0) * 2.25, 1);
 
                 $recommended[] = [
@@ -100,71 +109,52 @@ class CafeApiController extends Controller
                 ];
             }
 
-            // Sort by relevance score desc
+            // Urutkan berdasarkan relevansi terbesar
             usort($recommended, function ($a, $b) {
                 return $b['score_relevance'] <=> $a['score_relevance'];
             });
-        }
+            
+        } 
+        // 2. Jika tidak ada parameter wizard, cek riwayat favorit user
+        elseif ($user && $user->favoriteCafes()->count() > 0) {
+            $favorites = $user->favoriteCafes()->with('facilities')->get();
+            $favCafeIds = $favorites->pluck('id')->toArray();
 
-        // 2. Query parameter based recommendations (e.g. from recommendation wizard)
-        if (count($recommended) === 0 && ($request->has('budget') || $request->has('suasana') || $request->has('fasilitas') || $request->has('city'))) {
-            $budget = $request->get('budget');
-            $suasana = $request->get('suasana');
-            $reqFacilities = $request->get('fasilitas');
-            if (is_string($reqFacilities)) {
-                $reqFacilities = explode(',', $reqFacilities);
+            $vibeCounts = [];
+            $facilityCounts = [];
+            $favCities = [];
+
+            foreach ($favorites as $fav) {
+                $favCities[] = $fav->city;
+                foreach ($fav->vibe_array as $vibe) {
+                    $vibeCounts[$vibe] = ($vibeCounts[$vibe] ?? 0) + 1;
+                }
+                foreach ($fav->facilities as $fac) {
+                    $facilityCounts[$fac->name] = ($facilityCounts[$fac->name] ?? 0) + 1;
+                }
             }
-            $city = $request->get('city');
+
+            arsort($vibeCounts);
+            arsort($facilityCounts);
+            $topVibes = array_slice(array_keys($vibeCounts), 0, 2);
+            $topFacilities = array_slice(array_keys($facilityCounts), 0, 3);
+            $preferredCity = count($favCities) > 0 ? array_values(array_slice(array_count_values($favCities), 0, 1, true))[0] : null;
 
             foreach ($cafes as $cafe) {
-                $score = 10.0; // Base score
-
-                // Filter by city if specified
-                if ($city && strtolower($cafe->city) === strtolower($city)) {
-                    $score += 30.0;
+                if (in_array($cafe->id, $favCafeIds)) {
+                    continue;
                 }
 
-                // Match budget
-                $budgetMap = [
-                    '$' => '<Rp25.000',
-                    '$$' => 'Rp25.000-Rp50.000',
-                    '$$$' => 'Rp50.000-Rp100.000',
-                    '$$$$' => '>Rp100.000',
-                ];
-                $mappedBudget = $budgetMap[$budget] ?? $budget;
-                if ($budget && $cafe->price_range === $mappedBudget) {
-                    $score += 20.0;
+                $score = 0.0;
+                if ($preferredCity && $cafe->city === $preferredCity) $score += 20.0;
+                foreach ($cafe->vibe_array as $v) {
+                    if (in_array($v, $topVibes)) $score += 15.0;
                 }
-
-                // Match vibe
-                if ($suasana) {
-                    foreach ($cafe->vibe_array as $v) {
-                        if (stripos($v, $suasana) !== false) {
-                            $score += 20.0;
-                            break;
-                        }
-                    }
+                foreach ($cafe->facilities as $f) {
+                    if (in_array($f->name, $topFacilities)) $score += 10.0;
                 }
-
-                // Match facilities
-                if ($reqFacilities && count($reqFacilities) > 0) {
-                    $matchedFacs = 0;
-                    foreach ($cafe->facilities as $f) {
-                        foreach ($reqFacilities as $rf) {
-                            if (stripos($f->name, trim($rf)) !== false || stripos($f->id, trim($rf)) !== false) {
-                                $matchedFacs++;
-                            }
-                        }
-                    }
-                    if ($matchedFacs > 0) {
-                        $score += min(20.0, ($matchedFacs / count($reqFacilities)) * 20.0);
-                    }
-                }
-
-                // Add rating score
-                $score += ($cafe->average_rating * 2.0);
+                $score += ($cafe->average_rating * 4.0);
                 $score = min(100.0, max(0.0, $score));
-
                 $distance = round(0.5 + (sin($cafe->id) + 1.0) * 2.25, 1);
 
                 $recommended[] = [

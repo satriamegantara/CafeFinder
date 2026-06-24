@@ -185,13 +185,15 @@ class DatabaseSeeder extends Seeder
                 $cafe->facilities()->attach($fac->id);
             }
 
-            // Create 3 to 7 reviews per cafe
+            // Create 3 to 7 reviews per cafe (unique user per cafe)
             $reviewCount = rand(3, 7);
-            for ($r = 0; $r < $reviewCount; $r++) {
+            $existingReviews = [];
+            $reviewUsers = [1, 2, 3]; // admin + 2 members
+            for ($r = 0; $r < $reviewCount && $r < count($reviewUsers); $r++) {
                 $rating = rand(4, 5);
                 Review::create([
                     'cafe_id' => $cafe->id,
-                    'user_id' => rand(1, 3),
+                    'user_id' => $reviewUsers[$r],
                     'rating' => $rating,
                     'comment' => $this->getRandomComment($rating),
                     'status' => 'approved',

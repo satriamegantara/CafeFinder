@@ -10,6 +10,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CafeController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\CafeGalleryController;
 
 use App\Http\Controllers\Public\FavoriteController;
 use App\Http\Controllers\Public\ChatbotController;
@@ -18,6 +19,25 @@ use App\Http\Controllers\Public\ProfileController;
 // Public Routes
 Route::get('/', [PublicCafeController::class, 'home'])->name('home');
 Route::post('/api/chatbot', [ChatbotController::class, 'message'])->name('chatbot.message');
+
+Route::get('/debug-cafes', function () {
+    $count = \App\Models\Cafe::where('status', 'active')->count();
+    $all = \App\Models\Cafe::count();
+
+    // Test the API directly
+    try {
+        $req = request()->merge(['limit' => 5, 'city' => 'Purwokerto', 'budget' => '$$', 'suasana' => 'Aesthetic']);
+        $resp = app(\App\Http\Controllers\Api\CafeApiController::class)->recommendations($req);
+        $apiContent = json_decode($resp->getContent(), true);
+        return [
+            'active_cafes' => $count,
+            'total_cafes' => $all,
+            'api_response' => $apiContent
+        ];
+    } catch (\Exception $e) {
+        return ['error' => $e->getMessage(), 'line' => $e->getLine(), 'file' => $e->getFile()];
+    }
+});
 
 // Auth Routes
 Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -33,6 +53,9 @@ Route::middleware('auth')->group(function () {
     Route::post('/cafes/{cafe}/reviews', [PublicReviewController::class, 'store'])->name('reviews.store');
     Route::get('/favorit', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/cafes/{cafe}/favorite', [FavoriteController::class, 'toggle'])->name('cafes.favorite');
+
+    // AJX Recommendation Route (Memungkinkan baca Session)
+    Route::get('/api/cafes/recommendations', [\App\Http\Controllers\Api\CafeApiController::class, 'recommendations']);
 
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -58,6 +81,17 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
         'update' => 'admin.cafes.update',
         'destroy' => 'admin.cafes.destroy',
     ])->withTrashed(['show']);
+
+    // Menu Management Routes
+    Route::post('/cafes/{cafe}/menus', [\App\Http\Controllers\Admin\MenuItemController::class, 'store'])->name('admin.menus.store');
+    Route::put('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'update'])->name('admin.menus.update');
+    Route::delete('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'destroy'])->name('admin.menus.destroy');
+    // Gallery management
+    Route::post('/cafes/{cafe}/gallery', [CafeGalleryController::class, 'store'])->name('admin.gallery.store');
+    Route::post('/cafes/{cafe}/gallery/order', [CafeGalleryController::class, 'updateOrder'])->name('admin.gallery.order');
+    Route::post('/cafes/{cafe}/gallery/{gallery}/up', [CafeGalleryController::class, 'moveUp'])->name('admin.gallery.up');
+    Route::post('/cafes/{cafe}/gallery/{gallery}/down', [CafeGalleryController::class, 'moveDown'])->name('admin.gallery.down');
+    Route::delete('/cafes/{cafe}/gallery/{gallery}', [CafeGalleryController::class, 'destroy'])->name('admin.gallery.destroy');
 
     // Menu Management Routes
     Route::post('/cafes/{cafe}/menus', [\App\Http\Controllers\Admin\MenuItemController::class, 'store'])->name('admin.menus.store');

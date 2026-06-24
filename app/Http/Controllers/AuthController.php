@@ -37,11 +37,7 @@ class AuthController extends Controller
             RateLimiter::clear($throttleKey);
             $request->session()->regenerate();
 
-            // Update last_login_at
             $user = Auth::user();
-            $user->last_login_at = now();
-            $user->save();
-
             ActivityLog::record(
                 'login',
                 $user->id,
@@ -79,7 +75,7 @@ class AuthController extends Controller
 
         $validated = $request->validate([
             'name' => 'required|string|min:2|max:255',
-            'email' => 'required|email:rfc,dns|unique:users,email',
+            'email' => 'required|email:rfc|unique:users,email',
             'password' => [
                 'required',
                 'string',
@@ -114,6 +110,18 @@ class AuthController extends Controller
                 'role' => 'member',
             ]);
 
+            // Auto-login setelah registrasi berhasil
+            Auth::login($user);
+            $request->session()->regenerate();
+
+            // Catat activity log
+            ActivityLog::record(
+                'register',
+                $user->id,
+                User::class,
+                $user->id
+            );
+
             // Bersihkan rate limiter setelah berhasil
             RateLimiter::clear($throttleKey);
         } catch (\Exception $e) {
@@ -122,7 +130,7 @@ class AuthController extends Controller
             throw $e;
         }
 
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan login.');
+        return redirect()->intended('/');
     }
 
     public function logout(Request $request)

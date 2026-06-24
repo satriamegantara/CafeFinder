@@ -808,24 +808,31 @@ body {
     </div>
 
     {{-- Modern Photo Grid Gallery --}}
+    @php
+        $galleries = $cafe->galleries;
+        $hasGalleries = $galleries->isNotEmpty();
+
+        $fallback = 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800';
+        $cafeImageUrl = $cafe->image_url ?? $fallback;
+    @endphp
     <div class="gallery-grid">
         <!-- Main Large Photo (Left) -->
         <div class="gallery-item gallery-main">
-            <img src="{{ $cafe->image ?? 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800' }}" alt="{{ $cafe->name }}">
+            <img src="{{ $hasGalleries ? $galleries[0]->image_url : $cafeImageUrl }}" alt="{{ $cafe->name }}">
         </div>
         <!-- Secondary Photo 1 (Top Middle) -->
         <div class="gallery-item gallery-secondary-1 laptop-photo">
-            <img src="https://images.unsplash.com/photo-1507133750040-4a8f57021571?w=500" alt="Laptop and Cup">
+            <img src="{{ $hasGalleries && $galleries->count() > 1 ? $galleries[1]->image_url : $cafeImageUrl }}" alt="Laptop and Cup">
         </div>
         <!-- Secondary Photo 2 (Top Right) -->
         <div class="gallery-item gallery-secondary-2 machine-photo">
-            <img src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500" alt="Espresso Machine">
+            <img src="{{ $hasGalleries && $galleries->count() > 2 ? $galleries[2]->image_url : $cafeImageUrl }}" alt="Espresso Machine">
         </div>
         <!-- Tertiary Photo (Bottom Wide) -->
         <div class="gallery-item gallery-tertiary sofa-photo">
-            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800" alt="Comfortable seating">
-            <button class="gallery-btn-overlay">
-                <i class="fas fa-images"></i> Lihat 15 Foto
+            <img src="{{ $hasGalleries && $galleries->count() > 3 ? $galleries[3]->image_url : $cafeImageUrl }}" alt="Comfortable seating">
+            <button class="gallery-btn-overlay" onclick="openGalleryModal()">
+                <i class="fas fa-images"></i> @if($hasGalleries) Lihat {{ $galleries->count() }} Foto @else Lihat Foto @endif
             </button>
         </div>
     </div>
@@ -892,6 +899,21 @@ body {
                 <div class="card" id="addReviewForm" style="margin-bottom: 2.5rem; border-radius: 24px; border: 1px solid rgba(74, 52, 42, 0.08); box-shadow: 0 8px 24px rgba(74, 52, 42, 0.01);">
                     <div class="card-body" style="padding: 2rem;">
                         <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--coffee-dark);">Bagikan Pengalamanmu</h3>
+
+                        @if(session('success'))
+                        <div style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                            <i class="fas fa-check-circle"></i> {{ session('success') }}
+                        </div>
+                        @endif
+                        @if($errors->any())
+                        <div style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                            <i class="fas fa-exclamation-circle"></i>
+                            @if($errors->has('error')) {{ $errors->first('error') }}
+                            @else {{ $errors->first() }}
+                            @endif
+                        </div>
+                        @endif
+
                         <form action="{{ route('reviews.store', $cafe) }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             <div style="margin-bottom: 1.5rem;">
@@ -1035,10 +1057,17 @@ body {
             <!-- Map Card -->
             <div class="map-card">
                 <h3 class="map-title">Lokasi</h3>
-                <div id="map"></div>
+                @if($cafe->latitude && $cafe->longitude)
+                    <div id="map"></div>
+                @else
+                    <div style="background: var(--gray-50); height: 180px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; border: 1px dashed var(--gray-200); margin-bottom: 1rem;">
+                        <i class="fas fa-map-marked-alt" style="font-size: 2rem; color: var(--gray-300); margin-bottom: 0.75rem;"></i>
+                        <p style="font-size: 0.8rem; color: var(--gray-500); font-weight: 500;">Peta interaktif tidak tersedia untuk kafe ini.</p>
+                    </div>
+                @endif
                 <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
-                <a href="https://www.google.com/maps/search/?api=1&query={{ urlencode($cafe->name . ' ' . $cafe->address) }}" target="_blank" class="directions-link">
-                    Petunjuk Arah <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
+                <a href="{{ $cafe->google_maps_url ?? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}" target="_blank" class="directions-link">
+                    Buka di Google Maps <i class="fas fa-external-link-alt" style="font-size: 0.75rem; margin-left: 0.25rem;"></i>
                 </a>
             </div>
         </aside>
@@ -1094,6 +1123,51 @@ body {
             </div>
         </div>
     </div>
+</div>
+
+{{-- Gallery Modal --}}
+<div class="menu-modal-overlay" id="galleryModal" onclick="if(event.target === this) closeGalleryModal()">
+    <div class="menu-modal-content" style="max-width: 900px;">
+        <div class="menu-modal-header">
+            <h3 class="menu-modal-title">
+                <i class="fas fa-images" style="color: var(--primary);"></i> Galeri {{ explode(' ', $cafe->name)[0] }}
+            </h3>
+            <button class="menu-modal-close" onclick="closeGalleryModal()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="menu-modal-body" style="padding: 1.5rem;">
+            @if($hasGalleries)
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                @foreach($galleries as $gallery)
+                <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); cursor: pointer;" onclick="openLightbox('{{ $gallery->image_url }}')">
+                    <img src="{{ $gallery->image_url }}" alt="{{ $gallery->caption ?: $cafe->name }}" style="width: 100%; height: 180px; object-fit: cover;">
+                    @if($gallery->caption)
+                    <div style="padding: 0.5rem 0.75rem; font-size: 0.8rem; color: var(--gray-600); font-weight: 600;">{{ $gallery->caption }}</div>
+                    @endif
+                </div>
+                @endforeach
+            </div>
+            @else
+            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                <div style="border-radius: 16px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); cursor: pointer;" onclick="openLightbox('{{ $cafe->image_url }}')">
+                    <img src="{{ $cafe->image_url }}" alt="{{ $cafe->name }}" style="width: 100%; height: 180px; object-fit: cover;">
+                </div>
+                @if(!$cafe->image)
+                <div style="grid-column: 1 / -1; text-align: center; padding: 1.5rem;">
+                    <i class="fas fa-info-circle" style="font-size: 1.5rem; color: var(--gray-300); margin-bottom: 0.5rem;"></i>
+                    <p style="color: var(--gray-500); font-weight: 600; font-size: 0.875rem;">Galeri detail untuk kafe ini belum diunggah oleh admin.</p>
+                </div>
+                @endif
+            </div>
+            @endif
+        </div>
+    </div>
+</div>
+
+{{-- Lightbox --}}
+<div id="lightboxOverlay" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 99999; display: none; align-items: center; justify-content: center; cursor: pointer;" onclick="closeGalleryModal()">
+    <img id="lightboxImg" src="" alt="Lightbox" style="max-width: 90vw; max-height: 90vh; border-radius: 8px; object-fit: contain;">
 </div>
 @endsection
 
@@ -1256,6 +1330,36 @@ body {
     function closeMenuModal() {
         document.body.style.overflow = '';
         document.getElementById('menuModal').classList.remove('active');
+    }
+
+    // Gallery Modal Functions
+    function openGalleryModal() {
+        document.body.style.overflow = 'hidden';
+        const modal = document.getElementById('galleryModal');
+        if (modal) {
+            modal.classList.add('active');
+        }
+    }
+
+    function closeGalleryModal() {
+        document.body.style.overflow = '';
+        const modal = document.getElementById('galleryModal');
+        if (modal) modal.classList.remove('active');
+        const lightbox = document.getElementById('lightboxOverlay');
+        if (lightbox) {
+            lightbox.classList.remove('active');
+            lightbox.style.display = 'none';
+        }
+    }
+
+    function openLightbox(src) {
+        const lightbox = document.getElementById('lightboxOverlay');
+        const img = document.getElementById('lightboxImg');
+        if (lightbox && img) {
+            img.src = src;
+            lightbox.classList.add('active');
+            lightbox.style.display = 'flex';
+        }
     }
 
     function filterMenu(category, btnElement) {

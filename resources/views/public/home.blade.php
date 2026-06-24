@@ -830,14 +830,12 @@
             backdrop-filter: blur(10px);
             -webkit-backdrop-filter: blur(10px);
             display: none;
-            align-items: flex-start;
+            align-items: center;
             justify-content: center;
             z-index: 1000;
             padding: 1.5rem;
             opacity: 0;
             transition: opacity 0.3s ease;
-            overflow-y: auto;
-            -webkit-overflow-scrolling: touch;
         }
 
         .recommend-modal.show {
@@ -847,7 +845,7 @@
 
         .modal-content {
             background: var(--bg-cream);
-            border-radius: 36px;
+            border-radius: 32px;
             width: 100%;
             max-width: 580px;
             overflow: hidden;
@@ -859,7 +857,6 @@
             display: flex;
             flex-direction: column;
             max-height: calc(100vh - 3rem);
-            margin: auto;
         }
 
         .recommend-modal.show .modal-content {
@@ -867,20 +864,22 @@
         }
 
         .modal-header {
-            padding: 2rem 2.25rem 1.25rem;
+            padding: 1.75rem 2rem 1.25rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
             border-bottom: 1px solid rgba(74, 52, 42, 0.06);
+            flex-shrink: 0;
         }
 
         .modal-title {
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 800;
             color: var(--coffee-dark);
             display: inline-flex;
             align-items: center;
             gap: 0.625rem;
+            margin: 0;
         }
 
         .modal-title i {
@@ -890,18 +889,18 @@
         .modal-close {
             background: rgba(74, 52, 42, 0.06);
             border: none;
-            width: 38px;
-            height: 38px;
+            width: 36px;
+            height: 36px;
             border-radius: 50%;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: center;
             cursor: pointer;
             color: var(--coffee-dark);
             font-size: 1.5rem;
             transition: all 0.2s;
             line-height: 1;
-            padding: 5px 0 0 0;
+            flex-shrink: 0;
         }
 
         .modal-close:hover {
@@ -909,7 +908,7 @@
         }
 
         .modal-body {
-            padding: 2.5rem 2.5rem;
+            padding: 1.75rem 2rem;
             overflow-y: auto;
             -webkit-overflow-scrolling: touch;
             flex: 1;
@@ -917,17 +916,17 @@
         }
 
         .step-title {
-            font-size: 1.15rem;
+            font-size: 1.05rem;
             font-weight: 700;
             color: var(--coffee-dark);
-            margin-bottom: 1.75rem;
+            margin: 0 0 1.25rem 0;
         }
 
         .options-list {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 1.15rem;
-            margin-bottom: 2.25rem;
+            gap: 0.85rem;
+            margin-bottom: 0;
         }
 
         @media (max-width: 480px) {
@@ -939,10 +938,10 @@
         .option-btn {
             background: var(--white);
             border: 1.5px solid rgba(74, 52, 42, 0.1);
-            border-radius: 20px;
-            padding: 1.35rem 1.15rem;
+            border-radius: 16px;
+            padding: 1.1rem 0.85rem;
             font-family: inherit;
-            font-size: 0.95rem;
+            font-size: 0.9rem;
             font-weight: 700;
             color: var(--coffee-dark);
             cursor: pointer;
@@ -951,7 +950,9 @@
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 0.65rem;
+            justify-content: center;
+            gap: 0.5rem;
+            min-height: 90px;
         }
 
         /* Wizard step visibility */
@@ -985,13 +986,13 @@
 
         .option-btn.selected {
             border-color: var(--primary);
-            background: rgba(74, 52, 42, 0.07);
+            background: rgba(220, 115, 84, 0.08);
             color: var(--primary);
-            box-shadow: 0 4px 12px rgba(74, 52, 42, 0.08);
+            box-shadow: 0 4px 12px rgba(220, 115, 84, 0.15);
         }
 
         .option-btn i {
-            font-size: 1.35rem;
+            font-size: 1.25rem;
             color: rgba(74, 52, 42, 0.4);
             transition: color 0.2s;
         }
@@ -1000,64 +1001,296 @@
             color: var(--primary);
         }
 
-        .wizard-footer {
+        .modal-footer {
+            padding: 1rem 2rem 1.5rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-top: 1.5rem;
             border-top: 1px solid rgba(74, 52, 42, 0.06);
-            padding-top: 1.75rem;
             flex-shrink: 0;
             background: var(--bg-cream);
+            gap: 1rem;
         }
 
-        .progress-dots {
+        .modal-footer-left {
+            flex: 1;
+        }
+
+        .modal-footer-center {
+            flex: 1;
             display: flex;
-            gap: 0.6rem;
+            justify-content: center;
+        }
+
+        .modal-footer-right {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .wizard-progress {
+            display: flex;
+            gap: 0.4rem;
+            justify-content: center;
         }
 
         .progress-dot {
-            width: 9px;
-            height: 9px;
+            width: 8px;
+            height: 8px;
             border-radius: 50%;
-            background: rgba(74, 52, 42, 0.12);
+            background: rgba(74, 52, 42, 0.15);
+            transition: all 0.3s;
         }
 
         .progress-dot.active {
             background: var(--primary);
-            width: 24px;
-            border-radius: 5px;
+            width: 22px;
+            border-radius: 4px;
         }
 
-        .spinner {
-            border: 4px solid rgba(74, 52, 42, 0.08);
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            border-left-color: var(--primary);
-            animation: spin 1s linear infinite;
-            margin-bottom: 1.5rem;
+        .wizard-prev-btn {
+            background: rgba(74, 52, 42, 0.06);
+            color: var(--coffee-dark);
+            border: none;
+            border-radius: 50px;
+            padding: 0.55rem 1.1rem;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            justify-self: start;
         }
 
-        .result-container {
+        .wizard-prev-btn:hover {
+            background: rgba(74, 52, 42, 0.12);
+        }
+
+        .wizard-prev-btn.invisible {
+            visibility: hidden;
+            display: inline-flex;
+            pointer-events: none;
+        }
+
+        .wizard-submit-btn {
+            background: var(--coffee-dark);
+            color: var(--white);
+            border: none;
+            border-radius: 50px;
+            padding: 0.65rem 1.25rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.25s;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 12px rgba(37, 23, 16, 0.2);
+            justify-self: end;
+            white-space: nowrap;
+        }
+
+        .wizard-submit-btn:hover {
+            background: var(--coffee-darker);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(37, 23, 16, 0.28);
+        }
+
+        .wizard-submit-btn.hidden {
+            display: none;
+        }
+        .wizard-loading {
+            text-align: center;
+            padding: 2.5rem 1rem;
+        }
+
+        .wizard-loading-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .wizard-loading-title {
+            font-weight: 700;
+            color: var(--coffee-dark);
+            margin: 0 0 0.5rem 0;
+            font-size: 1.1rem;
+        }
+
+        .wizard-loading-text {
+            color: var(--gray-500);
+            font-size: 0.875rem;
+            margin: 0;
+        }
+
+        /* Results step */
+        .wizard-result-header {
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--coffee-dark);
+            margin: 0 0 0.5rem 0;
+            letter-spacing: -0.01em;
+        }
+
+        .wizard-result-subtitle {
+            color: var(--gray-500);
+            font-size: 0.9rem;
+            margin: 0 0 1.25rem 0;
+        }
+
+        #wizard-result-card {
             background: var(--white);
-            border-radius: 24px;
+            border-radius: 20px;
             border: 1px solid rgba(74, 52, 42, 0.08);
-            padding: 1.75rem;
-            margin-bottom: 1.75rem;
-            box-shadow: 0 8px 25px rgba(74, 52, 42, 0.03);
+            padding: 1.25rem;
+            box-shadow: 0 8px 25px rgba(74, 52, 42, 0.04);
+            margin-bottom: 1.25rem;
+        }
+
+        .wizard-result-inner {
+            display: flex;
+            gap: 1.25rem;
+            flex-wrap: wrap;
+        }
+
+        .wizard-result-image {
+            width: 130px;
+            height: 110px;
+            border-radius: 14px;
+            overflow: hidden;
+            background: var(--gray-200);
+            flex-shrink: 0;
+        }
+
+        .wizard-result-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .wizard-result-info {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .wizard-result-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .wizard-result-vibe {
+            font-size: 0.75rem;
+            font-weight: 800;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .wizard-result-name {
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--coffee-dark);
+            margin: 0.1rem 0 0 0;
+            letter-spacing: -0.01em;
         }
 
         .match-score-badge {
             background: #E6FDF4;
             color: #047857;
             font-weight: 800;
-            padding: 0.45rem 1rem;
+            padding: 0.35rem 0.75rem;
             border-radius: 50px;
-            font-size: 0.8rem;
+            font-size: 0.75rem;
             display: inline-flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.3rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .wizard-result-address {
+            font-size: 0.8rem;
+            color: var(--gray-500);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .wizard-result-rating {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .wizard-result-stars {
+            display: flex;
+            gap: 0.1rem;
+        }
+
+        .wizard-result-stars i {
+            color: #F59E0B;
+            font-size: 0.85rem;
+        }
+
+        .wizard-result-stars i.empty {
+            color: var(--gray-300);
+        }
+
+        .wizard-result-rating-value {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+        }
+
+        .wizard-result-rating-count {
+            font-size: 0.8rem;
+            color: var(--gray-400);
+        }
+
+        .wizard-result-empty {
+            text-align: center;
+            padding: 2rem 1rem;
+            color: var(--coffee-dark);
+            opacity: 0.7;
+        }
+
+        .wizard-result-empty i {
+            font-size: 2.5rem;
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .wizard-result-link-wrap {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .wizard-result-link {
+            background: var(--primary);
+            color: var(--white);
+            border-radius: 50px;
+            padding: 0.7rem 1.75rem;
+            font-weight: 700;
+            font-size: 0.85rem;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 6px 20px rgba(220, 115, 84, 0.3);
+            transition: all 0.25s;
+        }
+
+        .wizard-result-link:hover {
+            background: var(--coffee-dark);
+            transform: translateY(-1px);
         }
     </style>
 @endpush
@@ -1090,11 +1323,19 @@
 
                     <div style="margin-top: 1.15rem; font-size: 0.9rem; font-weight: 700; color: var(--coffee-dark);">
                         <span style="opacity: 0.7;">Bingung pilih yang mana?</span>
-                        <span onclick="openWizard()"
-                            style="color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.25rem; transition: opacity 0.2s;"
-                            onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
-                            <i class="fas fa-magic"></i> Coba Asisten Kopi Pintar
-                        </span>
+                        @auth
+                            <span onclick="openWizard()"
+                                style="color: var(--primary); cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.25rem; transition: opacity 0.2s;"
+                                onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                                <i class="fas fa-magic"></i> Coba Asisten Kopi Pintar
+                            </span>
+                        @else
+                            <a href="{{ route('login') }}"
+                                style="color: var(--primary); text-decoration: none; display: inline-flex; align-items: center; gap: 0.35rem; margin-left: 0.25rem; transition: opacity 0.2s;"
+                                onmouseover="this.style.opacity='0.8'" onmouseout="this.style.opacity='1'">
+                                <i class="fas fa-magic"></i> Coba Asisten Kopi Pintar
+                            </a>
+                        @endauth
                     </div>
                 </div>
 
@@ -1359,6 +1600,7 @@
     </div>
 
     {{-- Recommendation Wizard Modal --}}
+    @auth
     <div class="recommend-modal" id="recommendWizard">
         <div class="modal-content">
             <div class="modal-header">
@@ -1386,7 +1628,7 @@
 
                 <!-- STEP 2: Budget Selection -->
                 <div class="wizard-step" id="step-2">
-                    <h4 class="step-title">2. Pilih Estimasi Anggaran (Price Range)</h4>
+                    <h4 class="step-title">2. Pilih Estimasi Anggaran</h4>
                     <div class="options-list">
                         <button class="option-btn" onclick="selectWizardValue('budget', '$', 2)">
                             <i class="fas fa-wallet"></i>
@@ -1409,7 +1651,7 @@
 
                 <!-- STEP 3: Vibe Selection -->
                 <div class="wizard-step" id="step-3">
-                    <h4 class="step-title">3. Vibes / Suasana Kafe yang Dicari</h4>
+                    <h4 class="step-title">3. Pilih Suasana Kafe</h4>
                     <div class="options-list">
                         <button class="option-btn" onclick="selectWizardValue('suasana', 'Work-friendly', 3)">
                             <i class="fas fa-laptop-code"></i>
@@ -1432,8 +1674,8 @@
 
                 <!-- STEP 4: Facilities Selection (Multi-select) -->
                 <div class="wizard-step" id="step-4">
-                    <h4 class="step-title">4. Fasilitas Wajib (Pilih beberapa jika perlu)</h4>
-                    <div class="options-list" style="margin-bottom: 1rem;">
+                    <h4 class="step-title">4. Fasilitas Wajib</h4>
+                    <div class="options-list">
                         <button class="option-btn fac-option" data-id="WiFi Cepat"
                             onclick="toggleWizardFacility('WiFi Cepat')">
                             <i class="fas fa-wifi"></i>
@@ -1455,16 +1697,59 @@
                             Area Merokok
                         </button>
                     </div>
-
-                    <div style="text-align: right; margin-top: 1.5rem;">
-                        <button class="btn btn-primary" onclick="submitWizard()"
-                            style="background: var(--coffee-dark); border-radius: 50px; padding: 0.75rem 1.75rem; font-weight: 700;">
-                            Cari Rekomendasi
-                            <i class="fas fa-arrow-right"></i>
-                            </a>
-                    </div>
-                    </section>
                 </div>
+
+                <!-- STEP LOADING -->
+                <div class="wizard-step" id="step-loading">
+                    <div class="wizard-loading">
+                        <i class="fas fa-circle-notch fa-spin wizard-loading-icon"></i>
+                        <h3 class="wizard-loading-title">Mencari Kafe Terbaik...</h3>
+                        <p class="wizard-loading-text" id="loading-text"></p>
+                    </div>
+                </div>
+
+                <!-- STEP RESULTS -->
+                <div class="wizard-step" id="step-results">
+                    <h3 class="wizard-result-header">Pilihan Sempurna Untukmu!</h3>
+                    <p class="wizard-result-subtitle">Berdasarkan kriteria yang kamu pilih, ini kafe yang paling cocok:</p>
+
+                    <div id="wizard-result-card">
+                        <!-- JS akan mengisinya -->
+                    </div>
+
+                    <div class="wizard-result-link-wrap">
+                        <a href="#" id="wizard-result-link" class="wizard-result-link">
+                            Lihat Detail Kafe
+                            <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-footer" id="wizardFooter" style="display:flex;">
+                <div class="modal-footer-left">
+                    <button class="wizard-prev-btn invisible" id="prevBtn" onclick="prevStep()">
+                        <i class="fas fa-arrow-left"></i> Kembali
+                    </button>
+                </div>
+                <div class="modal-footer-center">
+                    <div class="wizard-progress">
+                        <span class="progress-dot active"></span>
+                        <span class="progress-dot"></span>
+                        <span class="progress-dot"></span>
+                        <span class="progress-dot"></span>
+                    </div>
+                </div>
+                <div class="modal-footer-right">
+                    <button class="wizard-submit-btn" id="submitBtn" onclick="submitWizard()">
+                        Cari Rekomendasi
+                        <i class="fas fa-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endauth
 @endsection
 
             @push('scripts')
@@ -1563,14 +1848,14 @@
                     }
 
                     function goToStep(step) {
-                        // Hide all steps
                         document.querySelectorAll('.wizard-step').forEach(s => s.classList.remove('active'));
 
                         currentWizardStep = step;
+                        const prevBtn = document.getElementById('prevBtn');
+                        const submitBtn = document.getElementById('submitBtn');
 
                         if (step <= 4) {
                             document.getElementById(`step-${step}`).classList.add('active');
-                            // Update progress dots
                             document.querySelectorAll('.progress-dot').forEach((dot, idx) => {
                                 if (idx + 1 === step) {
                                     dot.classList.add('active');
@@ -1579,7 +1864,18 @@
                                 }
                             });
                             document.getElementById('wizardFooter').style.display = 'flex';
-                            document.getElementById('prevBtn').style.display = step > 1 ? 'block' : 'none';
+
+                            if (step > 1) {
+                                prevBtn.classList.remove('invisible');
+                            } else {
+                                prevBtn.classList.add('invisible');
+                            }
+
+                            if (step === 4) {
+                                submitBtn.classList.remove('hidden');
+                            } else {
+                                submitBtn.classList.add('hidden');
+                            }
                         } else if (step === 'loading') {
                             document.getElementById('step-loading').classList.add('active');
                             document.getElementById('wizardFooter').style.display = 'none';
@@ -1632,20 +1928,35 @@
                             fasilitas: wizardData.facilities.join(',')
                         });
 
-                        fetch(`/api/cafes/recommendations?${queryParams.toString()}`)
-                            .then(res => res.json())
+                        fetch(`/api/cafes/recommendations?${queryParams.toString()}`, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
+                            .then(async res => {
+                                // Jika unauthorized, arahkan ke login
+                                if (res.status === 401) {
+                                    clearInterval(interval);
+                                    closeWizard();
+                                    window.location.href = '{{ route('login') }}';
+                                    return null;
+                                }
+                                return res.json();
+                            })
                             .then(res => {
+                                if (!res) return; // sudah di-redirect
                                 clearInterval(interval);
                                 if (res.data && res.data.length > 0) {
-                                    const bestCafe = res.data[0]; // The top match is the first item
+                                    const bestCafe = res.data[0];
                                     showWizardResult(bestCafe);
                                 } else {
                                     document.getElementById('wizard-result-card').innerHTML = `
-                                                                                                                    <div style="text-align: center; padding: 2rem; color: var(--coffee-dark); opacity: 0.7;">
-                                                                                                                        <i class="fas fa-frown" style="font-size: 3rem; margin-bottom: 1rem;"></i>
-                                                                                                                        <p>Maaf, tidak ada kafe yang mendekati kriteria Anda.</p>
-                                                                                                                    </div>
-                                                                                                                `;
+                                        <div class="wizard-result-empty">
+                                            <i class="fas fa-frown"></i>
+                                            <p>Maaf, tidak ada kafe yang mendekati kriteria Anda.</p>
+                                        </div>
+                                    `;
                                     document.getElementById('wizard-result-link').style.display = 'none';
                                     goToStep('results');
                                 }
@@ -1665,43 +1976,42 @@
                         const ratingNum = parseFloat(cafe.rating);
                         for (let i = 1; i <= 5; i++) {
                             if (i <= Math.round(ratingNum)) {
-                                stars += '<i class="fas fa-star" style="color: #F59E0B; margin-right: 0.15rem;"></i>';
+                                stars += '<i class="fas fa-star"></i>';
                             } else {
-                                stars += '<i class="far fa-star" style="color: var(--gray-300); margin-right: 0.15rem;"></i>';
+                                stars += '<i class="far fa-star empty"></i>';
                             }
                         }
 
                         resultCard.innerHTML = `
-                                                                                                            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
-                                                                                                                <div style="width: 150px; height: 110px; border-radius: 16px; overflow: hidden; background: var(--gray-200); flex-shrink: 0;">
-                                                                                                                    <img src="${cafe.image || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400'}" style="width: 100%; height: 100%; object-fit: cover;">
-                                                                                                                </div>
-                                                                                                                <div style="flex: 1; min-width: 200px;">
-                                                                                                                    <div class="result-header" style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.75rem;">
-                                                                                                                        <div>
-                                                                                                                            <span style="font-size: 0.8125rem; font-weight: 700; color: var(--primary); text-transform: uppercase;">${cafe.vibe}</span>
-                                                                                                                            <h3 style="font-size: 1.2rem; font-weight: 800; color: var(--coffee-dark); margin-top: 0.15rem; letter-spacing: -0.01em;">${cafe.name}</h3>
-                                                                                                                        </div>
-                                                                                                                        <span class="match-score-badge">
-                                                                                                                            <i class="fas fa-check-circle"></i>
-                                                                                                                            ${relevance}% Cocok
-                                                                                                                        </span>
-                                                                                                                    </div>
+                            <div class="wizard-result-inner">
+                                <div class="wizard-result-image">
+                                    <img src="${cafe.image || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400'}" alt="${cafe.name}">
+                                </div>
+                                <div class="wizard-result-info">
+                                    <div class="wizard-result-top">
+                                        <div>
+                                            <div class="wizard-result-vibe">${cafe.vibe || 'Recommended'}</div>
+                                            <h3 class="wizard-result-name">${cafe.name}</h3>
+                                        </div>
+                                        <span class="match-score-badge">
+                                            <i class="fas fa-check-circle"></i>
+                                            ${relevance}% Cocok
+                                        </span>
+                                    </div>
 
-                                                                                                                    <p style="font-size: 0.8125rem; color: var(--gray-500); display: flex; align-items: center; gap: 0.35rem; margin-bottom: 0.5rem;">
-                                                                                                                        <i class="fas fa-map-marker-alt"></i> ${cafe.address}, ${cafe.city}
-                                                                                                                    </p>
+                                    <p class="wizard-result-address">
+                                        <i class="fas fa-map-marker-alt"></i> ${cafe.address}, ${cafe.city}
+                                    </p>
 
-                                                                                                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
-                                                                                                                        <span style="display: flex;">${stars}</span>
-                                                                                                                        <strong style="font-size: 0.875rem; color: var(--coffee-dark);">${cafe.rating}</strong>
-                                                                                                                        <span style="font-size: 0.8125rem; color: var(--gray-400);">(${cafe.review_count} ulasan)</span>
-                                                                                                                    </div>
-                                                                                                                </div>
-                                                                                                            </div>
-                                                                                                        `;
+                                    <div class="wizard-result-rating">
+                                        <span class="wizard-result-stars">${stars}</span>
+                                        <span class="wizard-result-rating-value">${cafe.rating}</span>
+                                        <span class="wizard-result-rating-count">(${cafe.review_count} ulasan)</span>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
 
-                        // Set details link
                         const detailLink = document.getElementById('wizard-result-link');
                         detailLink.href = `/cafes/${cafe.id}`;
                         detailLink.style.display = 'inline-flex';
