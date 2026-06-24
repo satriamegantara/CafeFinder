@@ -107,6 +107,7 @@ class CafeController extends Controller
             ->with(['facilities', 'reviews.user', 'reviews.images'])
             ->findOrFail($id);
 
+
         return view('admin.cafes.show', compact('cafe'));
     }
 

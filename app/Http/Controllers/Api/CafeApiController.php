@@ -15,7 +15,8 @@ class CafeApiController extends Controller
      */
     public function recommendations(Request $request)
     {
-        $user = $this->getUserFromJwt($request);
+        // Prioritaskan Session Auth (Web), lalu baru JWT/Token jika ada
+        $user = auth()->check() ? auth()->user() : $this->getUserFromJwt($request);
 
         // Wizard rekomendasi hanya untuk user yang sudah login
         if (!$user) {

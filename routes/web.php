@@ -57,6 +57,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/favorit', [FavoriteController::class, 'index'])->name('favorites.index');
     Route::post('/cafes/{cafe}/favorite', [FavoriteController::class, 'toggle'])->name('cafes.favorite');
 
+    // AJX Recommendation Route (Memungkinkan baca Session)
+    Route::get('/api/cafes/recommendations', [\App\Http\Controllers\Api\CafeApiController::class, 'recommendations']);
+
     // Profile Routes
     Route::get('/profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');

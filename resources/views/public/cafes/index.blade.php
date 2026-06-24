@@ -33,9 +33,26 @@
     border: 1px solid rgba(74, 52, 42, 0.08);
     padding: 2rem;
     height: fit-content;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
     box-shadow: 0 10px 30px rgba(74, 52, 42, 0.03);
     position: sticky;
     top: 110px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(74, 52, 42, 0.15) transparent;
+}
+
+.filter-sidebar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.filter-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.filter-sidebar::-webkit-scrollbar-thumb {
+    background-color: rgba(74, 52, 42, 0.15);
+    border-radius: 10px;
 }
 
 .filter-header {
@@ -938,29 +955,97 @@
 
 @push('scripts')
 <script>
-    function submitFilterForm() {
-        document.getElementById('filterForm').submit();
+    function submitFilterForm(url = null) {
+        const form = document.getElementById('filterForm');
+        
+        let fetchUrl = url;
+        if (!fetchUrl) {
+            const formData = new FormData(form);
+            const params = new URLSearchParams();
+            
+            for (const [key, value] of formData.entries()) {
+                if (value !== '') {
+                    params.append(key, value);
+                }
+            }
+            fetchUrl = `${form.action}?${params.toString()}`;
+        }
+        
+        // Show loading state by dimming the main content
+        const mainContent = document.querySelector('main');
+        if (mainContent) mainContent.style.opacity = '0.5';
+        
+        fetch(fetchUrl, {
+            headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+            }
+        })
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            
+            const currentMain = document.querySelector('main');
+            const newMain = doc.querySelector('main');
+            
+            if (currentMain && newMain) {
+                currentMain.innerHTML = newMain.innerHTML;
+                currentMain.style.opacity = '1'; // Restore opacity
+                bindPaginationAjax(); // Rebind pagination links
+            }
+            
+            // Update URL
+            window.history.pushState({}, '', fetchUrl);
+        })
+        .catch(error => {
+            console.error('AJAX Filter Error:', error);
+            // Fallback to normal submit
+            if (!url) form.submit();
+            else window.location.href = url;
+        });
     }
 
     function selectBudget(priceRange) {
         const input = document.getElementById('priceRangeInput');
+        const btns = document.querySelectorAll('.budget-btn');
         
         if (input.value === priceRange) {
             input.value = ''; // toggle off
         } else {
             input.value = priceRange;
         }
+        
+        // Update active classes manually
+        btns.forEach(btn => {
+            if (input.value !== '' && btn.getAttribute('onclick').includes("'" + input.value + "'")) {
+                btn.classList.add('active');
+            } else {
+                btn.classList.remove('active');
+            }
+        });
+        
         submitFilterForm();
     }
 
     function selectVibe(vibe) {
         const input = document.getElementById('vibeInput');
+        const pills = document.querySelectorAll('.vibe-pill');
         
         if (input.value === vibe) {
             input.value = ''; // toggle off
         } else {
             input.value = vibe;
         }
+        
+        // Update active classes manually
+        pills.forEach(pill => {
+            if (input.value !== '' && pill.getAttribute('onclick').includes("'" + input.value + "'")) {
+                pill.classList.add('active');
+            } else {
+                pill.classList.remove('active');
+            }
+        });
+        
         submitFilterForm();
     }
 
@@ -968,6 +1053,25 @@
         document.getElementById('sortInput').value = sortVal;
         submitFilterForm();
     }
+    
+    function bindPaginationAjax() {
+        const pageLinks = document.querySelectorAll('.custom-pagination .page-link:not(.disabled):not(.active)');
+        pageLinks.forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                submitFilterForm(this.href);
+            });
+        });
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        bindPaginationAjax();
+        
+        // Also handle back/forward buttons
+        window.addEventListener('popstate', () => {
+            window.location.reload();
+        });
+    });
 
     // AJAX Bookmark Favorites
     function toggleFavorite(button, cafeId) {

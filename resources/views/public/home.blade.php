@@ -1928,7 +1928,12 @@
                             fasilitas: wizardData.facilities.join(',')
                         });
 
-                        fetch(`/api/cafes/recommendations?${queryParams.toString()}`)
+                        fetch(`/api/cafes/recommendations?${queryParams.toString()}`, {
+                            headers: {
+                                'Accept': 'application/json',
+                                'X-Requested-With': 'XMLHttpRequest'
+                            }
+                        })
                             .then(async res => {
                                 // Jika unauthorized, arahkan ke login
                                 if (res.status === 401) {
@@ -2014,4 +2019,19 @@
                         goToStep('results');
                     }
                 </script>
+
+                @if(auth()->check() && (!method_exists(auth()->user(), 'isAdmin') || !auth()->user()->isAdmin()))
+                    @if(!session()->has('onboarding_shown'))
+                        @php session()->put('onboarding_shown', true); @endphp
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                setTimeout(function() {
+                                    if(typeof openWizard === 'function') {
+                                        openWizard();
+                                    }
+                                }, 800);
+                            });
+                        </script>
+                    @endif
+                @endif
             @endpush
