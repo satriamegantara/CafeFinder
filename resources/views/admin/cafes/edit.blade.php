@@ -10,6 +10,17 @@
             @csrf
             @method('PUT')
 
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Perbarui
+                </button>
+                <a href="{{ route('admin.cafes.index') }}" class="btn btn-secondary">
+                    <i class="fas fa-arrow-left"></i>
+                    Batal
+                </a>
+            </div>
+
             <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
                 <div class="form-group" style="grid-column: span 2;">
                     <label class="form-label">Nama Kafe *</label>
@@ -54,7 +65,6 @@
                     <label class="form-label">Status *</label>
                     <select name="status" class="form-control" required>
                         <option value="active" {{ old('status', $cafe->status) === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="pending" {{ old('status', $cafe->status) === 'pending' ? 'selected' : '' }}>Pending</option>
                         <option value="inactive" {{ old('status', $cafe->status) === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
                     </select>
                 </div>
@@ -62,23 +72,6 @@
                 <div class="form-group">
                     <label class="form-label">Jam Buka</label>
                     <input type="text" name="opening_hours" class="form-control" value="{{ old('opening_hours', $cafe->opening_hours) }}">
-                </div>
-
-                <div class="form-group">
-                    <label class="form-label">Gambar Kafe</label>
-                    <input type="file" name="image_file" class="form-control" accept="image/*">
-                    @if($cafe->image)
-                    <img src="{{ $cafe->image_url }}" alt="Current image" style="width: 100%; max-width: 300px; border-radius: 12px; margin-top: 0.5rem;">
-                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
-                        <i class="fas fa-info-circle"></i>
-                        Upload gambar baru untuk mengganti yang saat ini. Tanpa batasan ukuran file.
-                    </p>
-                    @else
-                    <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
-                        <i class="fas fa-info-circle"></i>
-                        Upload gambar untuk tampilan kafe. Tanpa batasan ukuran file.
-                    </p>
-                    @endif
                 </div>
 
                 <div class="form-group" style="grid-column: span 2;">
@@ -98,17 +91,6 @@
                         @endforeach
                     </div>
                 </div>
-            </div>
-
-            <div style="display: flex; gap: 1rem; margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--gray-100);">
-                <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i>
-                    Perbarui
-                </button>
-                <a href="{{ route('admin.cafes.index') }}" class="btn btn-secondary">
-                    <i class="fas fa-arrow-left"></i>
-                    Batal
-                </a>
             </div>
         </form>
     </div>
@@ -228,47 +210,20 @@
         </div>
         @endif
 
-        {{-- Form Tambah Menu --}}
+        {{-- Form Tambah Menu (Upload Foto Saja) --}}
         <div id="addMenuForm" class="hidden-form" style="background: var(--gray-50); border-radius: 16px; padding: 1.5rem; margin-bottom: 1.75rem; border: 1px solid var(--gray-100);">
-            <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--gray-700); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.05em;">Item Baru</h4>
+            <h4 style="font-size: 0.9rem; font-weight: 700; color: var(--gray-700); margin-bottom: 1.25rem; text-transform: uppercase; letter-spacing: 0.05em;">Upload Foto Menu</h4>
             <form action="{{ route('admin.menus.store', $cafe) }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 1rem; align-items: end;">
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="font-size: 0.8rem;">Nama Menu *</label>
-                        <input type="text" name="name" class="form-control" placeholder="cth: Kopi Susu Gula Aren" required>
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="font-size: 0.8rem;">Kategori *</label>
-                        <select name="category" class="form-control" required>
-                            <option value="Minuman">Minuman</option>
-                            <option value="Makanan">Makanan</option>
-                            <option value="Snack">Snack</option>
-                            <option value="Dessert">Dessert</option>
-                        </select>
-                    </div>
-                    <div class="form-group" style="margin: 0;">
-                        <label class="form-label" style="font-size: 0.8rem;">Harga (Rp) *</label>
-                        <input type="number" name="price" class="form-control" placeholder="25000" min="0" required>
-                    </div>
-                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
-                        <label class="form-check" style="margin: 0 0 0.5rem;">
-                            <input type="checkbox" name="is_available" value="1" checked>
-                            <span style="font-size: 0.8rem; font-weight: 600;">Tersedia</span>
-                        </label>
-                        <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.6rem; border-radius: 10px; width: 100%;">
-                            <i class="fas fa-save" style="margin-right: 0.3rem;"></i>Simpan
-                        </button>
-                    </div>
-                </div>
-                <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
-                    <label class="form-label" style="font-size: 0.8rem;">Deskripsi <span style="color: var(--gray-400); font-weight: 400;">(opsional)</span></label>
-                    <input type="text" name="description" class="form-control" placeholder="Deskripsi singkat menu...">
-                </div>
-                <div class="form-group" style="margin-top: 1rem; margin-bottom: 0;">
+                <div class="form-group" style="margin: 0;">
                     <label class="form-label" style="font-size: 0.8rem;">Foto Menu <span style="color: var(--gray-400); font-weight: 400;">(bisa pilih lebih dari 1)</span></label>
-                    <input type="file" name="images[]" class="form-control" accept="image/jpeg,image/png,image/jpg,image/webp" multiple style="padding: 0.5rem;">
-                    <small style="color: var(--gray-400); font-size: 0.75rem;">Format: JPG, PNG, WEBP. Maks 2MB per foto.</small>
+                    <input type="file" name="images[]" class="form-control" accept="image/jpeg,image/png,image/jpg,image/webp" multiple style="padding: 0.5rem;" required>
+                    <small style="color: var(--gray-400); font-size: 0.75rem;">Format: JPG, PNG, WEBP. Tanpa batasan ukuran.</small>
+                </div>
+                <div style="display: flex; justify-content: flex-end; margin-top: 1rem;">
+                    <button type="submit" class="btn btn-primary" style="font-size: 0.875rem; padding: 0.6rem 1.25rem; border-radius: 10px;">
+                        <i class="fas fa-upload" style="margin-right: 0.3rem;"></i>Upload
+                    </button>
                 </div>
             </form>
         </div>
@@ -329,26 +284,10 @@
                                     </button>
                                 </form>
                             </div>
-                            {{-- Inline edit form --}}
+                            {{-- Inline edit form (foto saja) --}}
                             <div id="edit-form-{{ $item->id }}" style="display: none; margin-top: 1rem; text-align: left;">
                                 <form action="{{ route('admin.menus.update', [$cafe, $item]) }}" method="POST" enctype="multipart/form-data">
                                     @csrf @method('PUT')
-                                    <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 0.75rem; margin-bottom: 0.75rem;">
-                                        <input type="text" name="name" class="form-control" value="{{ $item->name }}" placeholder="Nama" required style="font-size: 0.8rem;">
-                                        <select name="category" class="form-control" style="font-size: 0.8rem;">
-                                            @foreach(['Minuman','Makanan','Snack','Dessert'] as $cat)
-                                            <option value="{{ $cat }}" {{ $item->category === $cat ? 'selected' : '' }}>{{ $cat }}</option>
-                                            @endforeach
-                                        </select>
-                                        <input type="number" name="price" class="form-control" value="{{ $item->price }}" placeholder="Harga" min="0" required style="font-size: 0.8rem;">
-                                    </div>
-                                    <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.75rem;">
-                                        <input type="text" name="description" class="form-control" value="{{ $item->description }}" placeholder="Deskripsi..." style="font-size: 0.8rem; flex: 1;">
-                                        <label class="form-check" style="white-space: nowrap;">
-                                            <input type="checkbox" name="is_available" value="1" {{ $item->is_available ? 'checked' : '' }}>
-                                            <span style="font-size: 0.8rem;">Tersedia</span>
-                                        </label>
-                                    </div>
 
                                     {{-- Existing photos --}}
                                     @if($item->images->count() > 0)

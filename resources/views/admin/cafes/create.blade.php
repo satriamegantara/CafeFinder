@@ -52,9 +52,8 @@
                 <div class="form-group">
                     <label class="form-label">Status *</label>
                     <select name="status" class="form-control" required>
-                        <option value="active" {{ old('status', 'pending') === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="pending" {{ old('status', 'pending') === 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="inactive" {{ old('status', 'pending') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
+                        <option value="active" {{ old('status', 'active') === 'active' ? 'selected' : '' }}>Aktif</option>
+                        <option value="inactive" {{ old('status', 'active') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
                     </select>
                 </div>
 

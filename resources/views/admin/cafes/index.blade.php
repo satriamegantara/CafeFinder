@@ -197,9 +197,6 @@
                         <button type="submit" name="status" value="active" class="filter-pill {{ request('status') === 'active' ? 'active' : '' }}">
                             <span class="pill-dot"></span> Aktif
                         </button>
-                        <button type="submit" name="status" value="pending" class="filter-pill {{ request('status') === 'pending' ? 'active' : '' }}">
-                            <span class="pill-dot"></span> Pending
-                        </button>
                         <button type="submit" name="status" value="inactive" class="filter-pill {{ request('status') === 'inactive' ? 'active' : '' }}">
                             <span class="pill-dot"></span> Tidak Aktif
                         </button>
@@ -265,8 +262,6 @@
                             <span class="badge badge-warning">Dihapus</span>
                         @elseif($cafe->status === 'active')
                             <span class="badge badge-success">Aktif</span>
-                        @elseif($cafe->status === 'pending')
-                            <span class="badge badge-secondary">Pending</span>
                         @else
                             <span class="badge badge-danger">Tidak Aktif</span>
                         @endif

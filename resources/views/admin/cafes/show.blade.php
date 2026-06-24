@@ -168,7 +168,7 @@
                         {{ number_format($cafe->average_rating, 1) }}
                     </div>
                     <span class="cafe-rating-count">({{ $cafe->review_count }} review)</span>
-                    <span class="badge badge-neutral">{{ $cafe->status === 'active' ? 'Aktif' : ($cafe->status === 'pending' ? 'Pending' : 'Tidak Aktif') }}</span>
+                    <span class="badge badge-neutral">{{ $cafe->status === 'active' ? 'Aktif' : 'Tidak Aktif' }}</span>
                 </div>
 
                 <div class="cafe-meta">
