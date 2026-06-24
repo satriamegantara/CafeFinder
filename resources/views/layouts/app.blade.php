@@ -59,7 +59,54 @@
             color: var(--gray-700);
             line-height: 1.6;
             -webkit-font-smoothing: antialiased;
+            position: relative;
+            z-index: 0;
         }
+
+        /* Cafe Theme Background (Latte Swirls + Floating Beans) */
+        .bg-cafe-theme {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            overflow: hidden;
+            background-color: var(--bg-cream);
+        }
+
+        /* Floating Coffee Bean Silhouettes */
+        .coffee-bean {
+            position: absolute;
+            width: var(--size, 40px);
+            height: var(--size, 40px);
+            /* SVG of a coffee bean silhouette */
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%233C261A'%3E%3Cpath d='M12,2C6.48,2 2,6.48 2,12C2,17.52 6.48,22 12,22C17.52,22 22,17.52 22,12C22,6.48 17.52,2 12,2ZM13.21,18.51C10.11,17.44 9.07,13.63 8.93,12.68L10.39,11.22C10.53,12.16 11.57,15.97 14.67,17.04L13.21,18.51ZM16.28,13.83L14.82,15.29C14.68,14.35 13.64,10.54 10.54,9.47L12,8.01C15.1,9.08 16.14,12.89 16.28,13.83Z'/%3E%3C/svg%3E");
+            background-size: contain;
+            background-repeat: no-repeat;
+            opacity: 0;
+            animation: floatSilhouette var(--duration, 20s) ease-in-out infinite;
+            animation-delay: var(--delay, 0s);
+            bottom: -80px;
+            filter: drop-shadow(0px 10px 15px rgba(60, 38, 26, 0.1));
+        }
+
+        .bean-1 { left: 5%; --size: 60px; --duration: 25s; --delay: 0s; --rot-start: 15deg; --rot-end: 180deg; }
+        .bean-2 { left: 20%; --size: 40px; --duration: 22s; --delay: -5s; --rot-start: -20deg; --rot-end: -200deg; }
+        .bean-3 { left: 35%; --size: 80px; --duration: 30s; --delay: -12s; --rot-start: 45deg; --rot-end: 220deg; }
+        .bean-4 { left: 50%; --size: 50px; --duration: 24s; --delay: -2s; --rot-start: -35deg; --rot-end: 145deg; }
+        .bean-5 { left: 65%; --size: 70px; --duration: 28s; --delay: -18s; --rot-start: 60deg; --rot-end: -120deg; }
+        .bean-6 { left: 80%; --size: 45px; --duration: 20s; --delay: -8s; --rot-start: 10deg; --rot-end: 300deg; }
+        .bean-7 { left: 95%; --size: 65px; --duration: 26s; --delay: -15s; --rot-start: -10deg; --rot-end: -180deg; }
+
+        @keyframes floatSilhouette {
+            0% { transform: translateY(0) rotate(var(--rot-start)); opacity: 0; }
+            15% { opacity: 0.08; }
+            85% { opacity: 0.08; }
+            100% { transform: translateY(-120vh) rotate(var(--rot-end)); opacity: 0; }
+        }
+
 
         h1,
         h2,
@@ -709,6 +756,18 @@
 </head>
 
 <body>
+    @if(request()->is('cafes*'))
+    <div class="bg-cafe-theme">
+        <!-- Floating Coffee Bean Silhouettes -->
+        <div class="coffee-bean bean-1"></div>
+        <div class="coffee-bean bean-2"></div>
+        <div class="coffee-bean bean-3"></div>
+        <div class="coffee-bean bean-4"></div>
+        <div class="coffee-bean bean-5"></div>
+        <div class="coffee-bean bean-6"></div>
+        <div class="coffee-bean bean-7"></div>
+    </div>
+    @endif
     @include('layouts.partials.navbar')
 
     <main class="fade-in">

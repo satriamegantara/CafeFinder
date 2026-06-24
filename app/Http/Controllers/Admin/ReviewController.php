@@ -20,14 +20,14 @@ class ReviewController extends Controller
             $query->where('cafe_id', $request->cafe_id);
         }
 
-        $reviews = $query->latest()->paginate(15);
+        $reviews = $query->with('images')->latest()->paginate(15);
 
         return view('admin.reviews.index', compact('reviews'));
     }
 
     public function show(Review $review)
     {
-        $review->load(['cafe', 'user']);
+        $review->load(['cafe', 'user', 'images']);
         return view('admin.reviews.show', compact('review'));
     }
 

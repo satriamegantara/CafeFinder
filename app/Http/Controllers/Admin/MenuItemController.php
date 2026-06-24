@@ -14,30 +14,30 @@ class MenuItemController extends Controller
     public function store(Request $request, Cafe $cafe)
     {
         $validated = $request->validate([
-            'name'         => 'required|string|max:255',
-            'description'  => 'nullable|string|max:500',
-            'price'        => 'required|integer|min:0',
-            'category'     => 'required|in:Minuman,Makanan,Snack,Dessert',
-            'is_available' => 'boolean',
-            'images'       => 'nullable|array',
-            'images.*'     => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images'   => 'required|array|min:1',
+            'images.*' => 'image',
         ]);
 
-        $validated['cafe_id']      = $cafe->id;
-        $validated['is_available'] = $request->boolean('is_available', true);
+        $count = $cafe->menuItems()->count();
 
-        $menuItem = MenuItem::create($validated);
+        foreach ($request->file('images') as $i => $image) {
+            $count++;
+            $menuItem = MenuItem::create([
+                'cafe_id'      => $cafe->id,
+                'name'         => 'Menu #' . $count,
+                'description'  => null,
+                'price'        => 0,
+                'category'     => 'Minuman',
+                'is_available' => true,
+            ]);
 
-        if ($request->hasFile('images')) {
-            foreach ($request->file('images') as $index => $image) {
-                $menuItem->images()->create([
-                    'image_path' => $image->store('menu-items', 'public'),
-                    'sort_order' => $index + 1,
-                ]);
-            }
+            $menuItem->images()->create([
+                'image_path' => $image->store('menu-items', 'public'),
+                'sort_order' => 1,
+            ]);
         }
 
-        return back()->with('menu_success', 'Menu berhasil ditambahkan!');
+        return back()->with('menu_success', 'Foto menu berhasil ditambahkan!');
     }
 
     public function update(Request $request, Cafe $cafe, MenuItem $menuItem)
@@ -47,18 +47,9 @@ class MenuItemController extends Controller
         }
 
         $validated = $request->validate([
-            'name'         => 'required|string|max:255',
-            'description'  => 'nullable|string|max:500',
-            'price'        => 'required|integer|min:0',
-            'category'     => 'required|in:Minuman,Makanan,Snack,Dessert',
-            'is_available' => 'boolean',
-            'images'       => 'nullable|array',
-            'images.*'     => 'image|mimes:jpeg,png,jpg,webp|max:2048',
+            'images' => 'nullable|array',
+            'images.*' => 'image',
         ]);
-
-        $validated['is_available'] = $request->boolean('is_available', true);
-
-        $menuItem->update($validated);
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {

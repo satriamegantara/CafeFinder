@@ -15,7 +15,6 @@ class DashboardController extends Controller
         $stats = [
             'total_cafes' => Cafe::count(),
             'total_cafes_active' => Cafe::where('status', 'active')->count(),
-            'total_cafes_pending' => Cafe::where('status', 'pending')->count(),
             'total_reviews' => Review::count(),
             'total_users' => User::count(),
             'pending_reviews' => Review::where('status', 'pending')->count(),
