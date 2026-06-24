@@ -185,8 +185,10 @@ class CafeController extends Controller
     /**
      * Restore cafe yang telah di-soft-delete
      */
-    public function restore(Cafe $cafe)
+    public function restore($id)
     {
+        $cafe = Cafe::withTrashed()->findOrFail($id);
+
         if (!$cafe->trashed()) {
             return redirect()->route('admin.cafes.index')->with('error', 'Kafe ini tidak dihapus.');
         }
@@ -207,8 +209,10 @@ class CafeController extends Controller
     /**
      * Force delete cafe yang sudah di-soft-delete
      */
-    public function forceDelete(Cafe $cafe)
+    public function forceDelete($id)
     {
+        $cafe = Cafe::withTrashed()->findOrFail($id);
+
         if (!$cafe->trashed()) {
             return redirect()->route('admin.cafes.index')->with('error', 'Kafe ini tidak dihapus.');
         }

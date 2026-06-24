@@ -10,7 +10,7 @@
             @csrf
             @method('PUT')
 
-            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem;">
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.5rem; justify-content: flex-end;">
                 <button type="submit" class="btn btn-primary">
                     <i class="fas fa-save"></i>
                     Perbarui
