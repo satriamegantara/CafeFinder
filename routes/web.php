@@ -20,6 +20,9 @@ use App\Http\Controllers\Public\ProfileController;
 Route::get('/', [PublicCafeController::class, 'home'])->name('home');
 Route::post('/api/chatbot', [ChatbotController::class, 'message'])->name('chatbot.message');
 
+// Wizard rekomendasi (butuh session web untuk deteksi user login)
+Route::get('/api/cafes/recommendations', [\App\Http\Controllers\Api\CafeApiController::class, 'recommendations']);
+
 Route::get('/debug-cafes', function () {
     $count = \App\Models\Cafe::where('status', 'active')->count();
     $all = \App\Models\Cafe::count();
@@ -86,6 +89,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/cafes/{cafe}/menus', [\App\Http\Controllers\Admin\MenuItemController::class, 'store'])->name('admin.menus.store');
     Route::put('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'update'])->name('admin.menus.update');
     Route::delete('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'destroy'])->name('admin.menus.destroy');
+    Route::delete('/cafes/menus/{menuItem}/images/{image}', [\App\Http\Controllers\Admin\MenuItemController::class, 'destroyImage'])->name('admin.menus.images.destroy');
     // Gallery management
     Route::post('/cafes/{cafe}/gallery', [CafeGalleryController::class, 'store'])->name('admin.gallery.store');
     Route::post('/cafes/{cafe}/gallery/order', [CafeGalleryController::class, 'updateOrder'])->name('admin.gallery.order');
@@ -97,6 +101,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::post('/cafes/{cafe}/menus', [\App\Http\Controllers\Admin\MenuItemController::class, 'store'])->name('admin.menus.store');
     Route::put('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'update'])->name('admin.menus.update');
     Route::delete('/cafes/{cafe}/menus/{menuItem}', [\App\Http\Controllers\Admin\MenuItemController::class, 'destroy'])->name('admin.menus.destroy');
+    Route::delete('/cafes/menus/{menuItem}/images/{image}', [\App\Http\Controllers\Admin\MenuItemController::class, 'destroyImage'])->name('admin.menus.images.destroy');
 
     Route::resource('/reviews', AdminReviewController::class)->parameters(['reviews' => 'review'])->names([
         'index' => 'admin.reviews.index',
