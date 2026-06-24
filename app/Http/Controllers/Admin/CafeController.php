@@ -62,7 +62,7 @@ class CafeController extends Controller
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
             'image_file' => 'nullable|image',
-            'status' => 'required|in:active,pending,inactive',
+'status' => 'required|in:active,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [
@@ -73,12 +73,12 @@ class CafeController extends Controller
             'price_range.in' => 'Pilihan rentang harga tidak valid.',
             'status.required' => 'Status wajib dipilih.',
             'status.in' => 'Status tidak valid.',
-            'image_file.image' => 'File yang diupload harus berupa gambar.',
+            'image.url' => 'URL gambar tidak valid.',
             'maps_url.url' => 'Format link Google Maps tidak valid.',
             'facilities.*.exists' => 'Fasilitas yang dipilih tidak valid.',
         ]);
 
-        $validated['status'] = $validated['status'] ?? 'pending';
+        $validated['status'] = $validated['status'] ?? 'active';
 
         if ($request->hasFile('image_file')) {
             $validated['image'] = $request->file('image_file')->store('cafes', 'public');
@@ -130,7 +130,7 @@ class CafeController extends Controller
             'price_range' => ['required', \Illuminate\Validation\Rule::in(['<Rp25.000', 'Rp25.000-Rp50.000', 'Rp50.000-Rp100.000', '>Rp100.000'])],
             'opening_hours' => 'nullable|string|max:100',
             'image_file' => 'nullable|image',
-            'status' => 'required|in:active,pending,inactive',
+            'status' => 'required|in:active,inactive',
             'facilities' => 'nullable|array',
             'facilities.*' => 'integer|exists:facilities,id',
         ], [
