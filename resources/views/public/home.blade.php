@@ -1141,12 +1141,42 @@
         }
 
         #wizard-result-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .wizard-result-item {
             background: var(--white);
             border-radius: 20px;
             border: 1px solid rgba(74, 52, 42, 0.08);
             padding: 1.25rem;
             box-shadow: 0 8px 25px rgba(74, 52, 42, 0.04);
-            margin-bottom: 1.25rem;
+            text-decoration: none;
+            color: inherit;
+            display: block;
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .wizard-result-item:hover {
+            border-color: var(--primary);
+            box-shadow: 0 12px 30px rgba(220, 115, 84, 0.12);
+            transform: translateY(-2px);
+        }
+
+        .wizard-result-link-text {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            transition: color 0.2s;
+        }
+
+        .wizard-result-item:hover .wizard-result-link-text {
+            color: var(--coffee-dark);
         }
 
         .wizard-result-inner {
@@ -1717,11 +1747,13 @@
                         <!-- JS akan mengisinya -->
                     </div>
 
-                    <div class="wizard-result-link-wrap">
-                        <a href="#" id="wizard-result-link" class="wizard-result-link">
-                            Lihat Detail Kafe
-                            <i class="fas fa-arrow-right"></i>
-                        </a>
+                    <div class="wizard-result-link-wrap" style="display: flex; gap: 0.75rem; justify-content: flex-end; flex-wrap: wrap;">
+                        <button onclick="restartWizard()" class="wizard-result-link" style="background: transparent; color: var(--coffee-dark); border: 1.5px solid rgba(74, 52, 42, 0.15); box-shadow: none;">
+                            <i class="fas fa-redo"></i> Cari Lagi
+                        </button>
+                        <button onclick="closeWizard()" class="wizard-result-link">
+                            Tutup
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1948,8 +1980,8 @@
                                 if (!res) return; // sudah di-redirect
                                 clearInterval(interval);
                                 if (res.data && res.data.length > 0) {
-                                    const bestCafe = res.data[0];
-                                    showWizardResult(bestCafe);
+                                    const bestCafes = res.data.slice(0, 3);
+                                    showWizardResults(bestCafes);
                                 } else {
                                     document.getElementById('wizard-result-card').innerHTML = `
                                         <div class="wizard-result-empty">
@@ -1957,7 +1989,6 @@
                                             <p>Maaf, tidak ada kafe yang mendekati kriteria Anda.</p>
                                         </div>
                                     `;
-                                    document.getElementById('wizard-result-link').style.display = 'none';
                                     goToStep('results');
                                 }
                             })
@@ -1968,54 +1999,62 @@
                             });
                     }
 
-                    function showWizardResult(cafe) {
+                    function showWizardResults(cafes) {
                         const resultCard = document.getElementById('wizard-result-card');
-                        const relevance = cafe.score_relevance || 100;
+                        let html = '';
 
-                        let stars = '';
-                        const ratingNum = parseFloat(cafe.rating);
-                        for (let i = 1; i <= 5; i++) {
-                            if (i <= Math.round(ratingNum)) {
-                                stars += '<i class="fas fa-star"></i>';
-                            } else {
-                                stars += '<i class="far fa-star empty"></i>';
+                        cafes.forEach(cafe => {
+                            const relevance = cafe.score_relevance || 100;
+
+                            let stars = '';
+                            const ratingNum = parseFloat(cafe.rating);
+                            for (let i = 1; i <= 5; i++) {
+                                if (i <= Math.round(ratingNum)) {
+                                    stars += '<i class="fas fa-star"></i>';
+                                } else {
+                                    stars += '<i class="far fa-star empty"></i>';
+                                }
                             }
-                        }
 
-                        resultCard.innerHTML = `
-                            <div class="wizard-result-inner">
-                                <div class="wizard-result-image">
-                                    <img src="${cafe.image || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400'}" alt="${cafe.name}">
-                                </div>
-                                <div class="wizard-result-info">
-                                    <div class="wizard-result-top">
-                                        <div>
-                                            <div class="wizard-result-vibe">${cafe.vibe || 'Recommended'}</div>
-                                            <h3 class="wizard-result-name">${cafe.name}</h3>
+                            html += `
+                                <a href="/cafes/${cafe.id}" class="wizard-result-item">
+                                    <div class="wizard-result-inner">
+                                        <div class="wizard-result-image">
+                                            <img src="${cafe.image || 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400'}" alt="${cafe.name}">
                                         </div>
-                                        <span class="match-score-badge">
-                                            <i class="fas fa-check-circle"></i>
-                                            ${relevance}% Cocok
-                                        </span>
+                                        <div class="wizard-result-info">
+                                            <div class="wizard-result-top">
+                                                <div>
+                                                    <div class="wizard-result-vibe">${cafe.vibe || 'Recommended'}</div>
+                                                    <h3 class="wizard-result-name">${cafe.name}</h3>
+                                                </div>
+                                                <span class="match-score-badge">
+                                                    <i class="fas fa-check-circle"></i>
+                                                    ${relevance}% Cocok
+                                                </span>
+                                            </div>
+
+                                            <p class="wizard-result-address">
+                                                <i class="fas fa-map-marker-alt"></i> ${cafe.address}, ${cafe.city}
+                                            </p>
+
+                                            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.5rem;">
+                                                <div class="wizard-result-rating">
+                                                    <span class="wizard-result-stars">${stars}</span>
+                                                    <span class="wizard-result-rating-value">${cafe.rating}</span>
+                                                    <span class="wizard-result-rating-count">(${cafe.review_count} ulasan)</span>
+                                                </div>
+                                                <span class="wizard-result-link-text">
+                                                    Lihat Detail <i class="fas fa-chevron-right"></i>
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
+                                </a>
+                            `;
+                        });
 
-                                    <p class="wizard-result-address">
-                                        <i class="fas fa-map-marker-alt"></i> ${cafe.address}, ${cafe.city}
-                                    </p>
-
-                                    <div class="wizard-result-rating">
-                                        <span class="wizard-result-stars">${stars}</span>
-                                        <span class="wizard-result-rating-value">${cafe.rating}</span>
-                                        <span class="wizard-result-rating-count">(${cafe.review_count} ulasan)</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-
-                        const detailLink = document.getElementById('wizard-result-link');
-                        detailLink.href = `/cafes/${cafe.id}`;
-                        detailLink.style.display = 'inline-flex';
-
+                        resultCard.innerHTML = html;
                         goToStep('results');
                     }
                 </script>
