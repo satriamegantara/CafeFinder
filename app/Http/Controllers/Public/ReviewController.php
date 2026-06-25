@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Storage;
 
 class ReviewController extends Controller
 {
-    public function store(Request $request, $cafeId)
+    public function store(Request $request, Cafe $cafe)
     {
         $request->validate([
             'rating' => 'required|integer|min:1|max:5',
@@ -31,14 +31,11 @@ class ReviewController extends Controller
             'images.*.max' => 'Ukuran foto tidak boleh lebih dari 10MB.',
         ]);
 
-        $cafe = $cafeId instanceof Cafe ? $cafeId : Cafe::findOrFail($cafeId);
-        $cafeIdValue = $cafe->id;
-
         if ($cafe->status !== 'active') {
             return back()->withErrors(['error' => 'Kafe ini tidak dapat di-review.']);
         }
 
-        $existingReview = Review::where('cafe_id', $cafeIdValue)
+        $existingReview = Review::where('cafe_id', $cafe->id)
             ->where('user_id', auth()->id())
             ->first();
 
@@ -54,7 +51,7 @@ class ReviewController extends Controller
                 $message = 'Review berhasil diperbarui!';
             } else {
                 $review = Review::create([
-                    'cafe_id' => $cafeIdValue,
+                    'cafe_id' => $cafe->id,
                     'user_id' => auth()->id(),
                     'rating' => $request->rating,
                     'comment' => $request->comment,
@@ -65,13 +62,8 @@ class ReviewController extends Controller
 
             // Handle multiple images
             if ($request->hasFile('images')) {
-                // Hapus gambar lama (file + records) jika ada
+                // Hapus gambar lama (file + records) sebelum simpan yang baru
                 $this->deleteReviewImages($review);
-
-                // Hapus record gambar lama jika tidak ada file baru yang dikirim
-                if (count($request->file('images')) === 0) {
-                    $review->images()->delete();
-                }
 
                 $order = 0;
                 foreach ($request->file('images') as $image) {

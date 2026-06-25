@@ -717,11 +717,13 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ── Cek Data Kosong (TC-063) ─────────────────────────────────────────
+    // Empty state sudah ditampilkan di HTML (blade @if !$hasActivity).
+    // Tidak perlu alert()/modal otomatis yang redundant.
     const hasActivity = {{ $hasActivity ? 'true' : 'false' }};
-    
+
     if(!hasActivity) {
+        // Buka modal filter agar admin bisa langsung ubah periode/jenis laporan
         setTimeout(() => {
-            alert("Data tidak tersedia untuk periode yang dipilih. Silakan pilih rentang waktu atau jenis laporan yang lain.");
             toggleFilterModal();
         }, 500);
     }
@@ -761,7 +763,7 @@ window.exportExcel = function() {
     @if($reportType === 'all' || $reportType === 'cafe')
     const cafeData = [["Peringkat", "Nama Kafe", "Jumlah Review (Periode Ini)", "Rating Keseluruhan"]];
     @foreach($topCafes as $index => $cafe)
-        cafeData.push([{{ $index + 1 }}, "{{ $cafe->name }}", {{ $cafe->reviews_in_period }}, {{ $cafe->rating }}]);
+        cafeData.push([{{ $index + 1 }}, {!! json_encode($cafe->name, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}, {{ $cafe->reviews_in_period }}, {{ number_format($cafe->average_rating ?? 0, 1) }}]);
     @endforeach
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(cafeData), "Top Kafe");
     @endif
@@ -770,7 +772,7 @@ window.exportExcel = function() {
     @if($reportType === 'all' || $reportType === 'filter')
     const searchData = [["Keyword", "Jumlah Pencarian"]];
     @foreach($topSearches as $search)
-        searchData.push(["{{ $search->keyword }}", {{ $search->count }}]);
+        searchData.push([{!! json_encode($search->keyword, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}, {{ $search->count }}]);
     @endforeach
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(searchData), "Keyword Populer");
     @endif
@@ -779,7 +781,7 @@ window.exportExcel = function() {
     @if($reportType === 'all')
     const trendData = [["Bulan", "Jumlah Review"]];
     @foreach($reviewTrend as $trend)
-        trendData.push(["{{ $trend['label'] }}", {{ $trend['count'] }}]);
+        trendData.push([{!! json_encode($trend['label'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}, {{ $trend['count'] }}]);
     @endforeach
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(trendData), "Tren Review");
     @endif

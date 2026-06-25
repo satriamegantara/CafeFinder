@@ -9,22 +9,13 @@
         <form action="{{ route('admin.cafes.store') }}" method="POST" enctype="multipart/form-data">
             @csrf
 
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
-                <div class="form-group">
-                    <label class="form-label">Status Kafe *</label>
-                    <select name="status" class="form-control" required>
-                        <option value="active" {{ old('status') === 'active' ? 'selected' : '' }}>Aktif</option>
-                        <option value="pending" {{ old('status', 'pending') === 'pending' ? 'selected' : '' }}>Pending</option>
-                        <option value="inactive" {{ old('status') === 'inactive' ? 'selected' : '' }}>Tidak Aktif</option>
-                    </select>
-                </div>
-
-                <div class="form-group" style="grid-column: span 2;">
+            <div class="resp-form-grid">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Nama Kafe *</label>
                     <input type="text" name="name" class="form-control" value="{{ old('name') }}" placeholder="Masukkan nama kafe" required>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Alamat *</label>
                     <textarea name="address" class="form-control" rows="2" placeholder="Masukkan alamat lengkap" required>{{ old('address') }}</textarea>
                 </div>
@@ -39,7 +30,7 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone') }}" placeholder="021-xxxxxxx">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Link Google Maps</label>
                     <input type="url" name="maps_url" class="form-control" value="{{ old('maps_url') }}" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/place/...">
                     <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
@@ -71,7 +62,7 @@
                     <input type="text" name="opening_hours" class="form-control" value="{{ old('opening_hours') }}" placeholder="08:00 - 22:00">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Gambar Kafe</label>
                     <input type="file" name="image_file" class="form-control" accept="image/*">
                     <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
@@ -80,14 +71,14 @@
                     </p>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Deskripsi</label>
                     <textarea name="description" class="form-control" rows="3" placeholder="Jelaskan tentang kafe ini...">{{ old('description') }}</textarea>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Fasilitas</label>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+                    <div class="resp-auto-grid" style="grid-template-columns: repeat(4, 1fr);">
                         @foreach($facilities as $facility)
                         <label class="form-check">
                             <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"
@@ -123,42 +114,53 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // Initialize map
-    const defaultCenter = [-7.4150, 109.2450]; // Purwokerto
-    const map = L.map('admin-map').setView(defaultCenter, 13);
-    
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
+document.addEventListener('DOMContentLoaded', function() {
+    const mapEl = document.getElementById('admin-map');
+    const gmapsUrlEl = document.getElementById('gmaps_url');
+    const latField = document.getElementById('lat_field');
+    const lngField = document.getElementById('lng_field');
 
-    let marker;
+    // Hanya inisialisasi map jika container tersedia (untuk menghindari JS error)
+    if (mapEl && typeof L !== 'undefined') {
+        const defaultCenter = [-7.4150, 109.2450]; // Purwokerto
+        const map = L.map('admin-map').setView(defaultCenter, 13);
 
-    function setLocation(lat, lng) {
-        if (marker) map.removeLayer(marker);
-        marker = L.marker([lat, lng]).addTo(map);
-        map.setView([lat, lng], 16);
-        document.getElementById('lat_field').value = lat.toFixed(8);
-        document.getElementById('lng_field').value = lng.toFixed(8);
-    }
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
 
-    map.on('click', function(e) {
-        setLocation(e.latlng.lat, e.latlng.lng);
-    });
+        let marker;
 
-    function extractCoords() {
-        const url = document.getElementById('gmaps_url').value;
-        if (!url) return;
+        window.setLocation = function(lat, lng) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+            map.setView([lat, lng], 16);
+            if (latField) latField.value = lat.toFixed(8);
+            if (lngField) lngField.value = lng.toFixed(8);
+        };
 
-        // Regex for coordinates in URL (e.g., ...@ -7.4253173,109.23126,17z...)
-        const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
-        const match = url.match(regex);
+        map.on('click', function(e) {
+            window.setLocation(e.latlng.lat, e.latlng.lng);
+        });
 
-        if (match) {
-            setLocation(parseFloat(match[1]), parseFloat(match[2]));
-        } else {
-            alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+        if (gmapsUrlEl) {
+            window.extractCoords = function() {
+                const url = gmapsUrlEl.value;
+                if (!url) return;
+
+                // Regex for coordinates in URL (e.g., ...@ -7.4253173,109.23126,17z...)
+                const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+                const match = url.match(regex);
+
+                if (match) {
+                    window.setLocation(parseFloat(match[1]), parseFloat(match[2]));
+                } else {
+                    alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+                }
+            };
         }
     }
+});
 </script>
 @endpush
 @endsection

@@ -31,12 +31,8 @@ class CafeController extends Controller
         }
 
         // Filter berdasarkan deleted status
-        if ($request->filled('trashed')) {
-            if ($request->trashed === 'only') {
-                $query->onlyTrashed();
-            } else {
-                $query->withoutTrashed();
-            }
+        if ($request->filled('trashed') && $request->trashed === 'only') {
+            $query->onlyTrashed();
         }
 
         $cafes = $query->latest()->paginate(10)->withQueryString();
@@ -101,13 +97,9 @@ class CafeController extends Controller
         return redirect()->route('admin.cafes.index')->with('success', 'Kafe berhasil ditambahkan!');
     }
 
-    public function show($id)
+    public function show(Cafe $cafe)
     {
-        $cafe = Cafe::withTrashed()
-            ->with(['facilities', 'reviews.user', 'reviews.images'])
-            ->findOrFail($id);
-
-
+        $cafe->load(['facilities', 'reviews.user', 'reviews.images']);
         return view('admin.cafes.show', compact('cafe'));
     }
 
@@ -228,12 +220,18 @@ class CafeController extends Controller
 
         // Detach semua relasi sebelum force delete
         $cafe->facilities()->detach();
-        $cafe->galleries()->each(fn($g) => Storage::disk('public')->delete($g->image));
+        $cafe->galleries()->each(function ($g) {
+            if (!empty($g->image) && Storage::disk('public')->exists($g->image)) {
+                Storage::disk('public')->delete($g->image);
+            }
+            $g->delete();
+        });
         $cafe->menuItems()->each(function ($menuItem) {
             foreach ($menuItem->images as $image) {
-                if (Storage::disk('public')->exists($image->image_path)) {
+                if (!empty($image->image_path) && Storage::disk('public')->exists($image->image_path)) {
                     Storage::disk('public')->delete($image->image_path);
                 }
+                $image->delete();
             }
             $menuItem->delete();
         });

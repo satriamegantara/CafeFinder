@@ -13,6 +13,7 @@
         href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/responsive.css') }}">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         :root {
@@ -749,6 +750,25 @@
 
             40% {
                 transform: scale(1.0);
+            }
+        }
+
+        /* Chatbot responsive */
+        @media (max-width: 640px) {
+            .chatbot-window {
+                bottom: 88px;
+                right: 12px;
+                left: 12px;
+                width: auto;
+                max-width: none;
+                height: calc(100vh - 140px);
+                max-height: 560px;
+                border-radius: 18px;
+            }
+
+            .chatbot-bubble {
+                bottom: 16px;
+                right: 16px;
             }
         }
     </style>

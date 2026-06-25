@@ -220,7 +220,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table">
+            <table class="table resp-table">
                 <thead>
                     <tr>
                         <th>Gambar</th>
@@ -235,30 +235,30 @@
             <tbody>
                 @forelse($cafes as $cafe)
                 <tr>
-                    <td>
+                    <td data-label="Gambar">
                         <img src="{{ $cafe->image_url }}"
                              alt="{{ $cafe->name }}"
                              style="width: 56px; height: 56px; object-fit: cover; border-radius: 12px;">
                     </td>
-                    <td>
+                    <td data-label="Nama">
                         <div style="font-weight: 600;">{{ $cafe->name }}</div>
                         <div style="font-size: 0.75rem; color: var(--gray-400);">{{ Str::limit($cafe->address, 30) }}</div>
                         @if($cafe->trashed())
                             <div style="font-size: 0.7rem; color: var(--warning);"><i class="fas fa-trash-alt"></i> Dihapus</div>
                         @endif
                     </td>
-                    <td>{{ $cafe->city }}</td>
-                    <td>
+                    <td data-label="Kota">{{ $cafe->city }}</td>
+                    <td data-label="Harga">
                         <span class="badge badge-neutral">{{ $cafe->price_range }}</span>
                     </td>
-                    <td>
+                    <td data-label="Rating">
                         <div style="display: flex; align-items: center; gap: 0.375rem;">
                             <i class="fas fa-star" style="color: #F59E0B; font-size: 0.75rem;"></i>
                             <span style="font-weight: 600;">{{ number_format($cafe->average_rating ?? 0, 1) }}</span>
                             <span style="color: var(--gray-400); font-size: 0.75rem;">({{ $cafe->review_count ?? 0 }})</span>
                         </div>
                     </td>
-                    <td>
+                    <td data-label="Status">
                         @if($cafe->trashed())
                             <span class="badge badge-warning">Dihapus</span>
                         @elseif($cafe->status === 'active')
@@ -267,7 +267,7 @@
                             <span class="badge badge-danger">Tidak Aktif</span>
                         @endif
                     </td>
-                    <td>
+                    <td data-label="Aksi">
                         <div class="actions">
                             @if($cafe->trashed())
                                 <form action="{{ route('admin.cafes.restore', $cafe) }}" method="POST" style="display: inline;">

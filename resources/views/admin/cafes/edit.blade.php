@@ -21,13 +21,13 @@
                 </a>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
-                <div class="form-group" style="grid-column: span 2;">
+            <div class="resp-form-grid">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Nama Kafe *</label>
                     <input type="text" name="name" class="form-control" value="{{ old('name', $cafe->name) }}" required>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Alamat *</label>
                     <textarea name="address" class="form-control" rows="2" style="resize: vertical;" required>{{ old('address', $cafe->address) }}</textarea>
                 </div>
@@ -42,7 +42,7 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone', $cafe->phone) }}">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Link Google Maps</label>
                     <input type="url" name="maps_url" class="form-control" value="{{ old('maps_url', $cafe->maps_url) }}" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/place/...">
                     <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
@@ -74,14 +74,14 @@
                     <input type="text" name="opening_hours" class="form-control" value="{{ old('opening_hours', $cafe->opening_hours) }}">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Deskripsi</label>
                     <textarea name="description" class="form-control" rows="3">{{ old('description', $cafe->description) }}</textarea>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Fasilitas</label>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+                    <div class="resp-auto-grid" style="grid-template-columns: repeat(4, 1fr);">
                         @foreach($facilities as $facility)
                         <label class="form-check">
                             <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"
@@ -307,48 +307,60 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // Initialize map
-    const initialLat = {{ $cafe->latitude ?? -7.4150 }};
-    const initialLng = {{ $cafe->longitude ?? 109.2450 }};
-    const map = L.map('admin-map').setView([initialLat, initialLng], 15);
-    
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
+document.addEventListener('DOMContentLoaded', function() {
+    const mapEl = document.getElementById('admin-map');
+    const gmapsUrlEl = document.getElementById('gmaps_url');
+    const latField = document.getElementById('lat_field');
+    const lngField = document.getElementById('lng_field');
 
-    let marker = L.marker([initialLat, initialLng]).addTo(map);
+    // Hanya inisialisasi map jika container tersedia (untuk menghindari JS error)
+    if (mapEl && typeof L !== 'undefined') {
+        const initialLat = {{ $cafe->latitude ?? -7.4150 }};
+        const initialLng = {{ $cafe->longitude ?? 109.2450 }};
+        const map = L.map('admin-map').setView([initialLat, initialLng], 15);
 
-    function setLocation(lat, lng) {
-        if (marker) map.removeLayer(marker);
-        marker = L.marker([lat, lng]).addTo(map);
-        map.setView([lat, lng], 16);
-        document.getElementById('lat_field').value = lat.toFixed(8);
-        document.getElementById('lng_field').value = lng.toFixed(8);
-    }
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
 
-    map.on('click', function(e) {
-        setLocation(e.latlng.lat, e.latlng.lng);
-    });
+        let marker = L.marker([initialLat, initialLng]).addTo(map);
 
-    function extractCoords() {
-        const url = document.getElementById('gmaps_url').value;
-        if (!url) return;
+        window.setLocation = function(lat, lng) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+            map.setView([lat, lng], 16);
+            if (latField) latField.value = lat.toFixed(8);
+            if (lngField) lngField.value = lng.toFixed(8);
+        };
 
-        // Regex for coordinates in URL
-        const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
-        const match = url.match(regex);
+        map.on('click', function(e) {
+            window.setLocation(e.latlng.lat, e.latlng.lng);
+        });
 
-        if (match) {
-            setLocation(parseFloat(match[1]), parseFloat(match[2]));
-        } else {
-            alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+        if (gmapsUrlEl) {
+            window.extractCoords = function() {
+                const url = gmapsUrlEl.value;
+                if (!url) return;
+
+                // Regex for coordinates in URL
+                const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+                const match = url.match(regex);
+
+                if (match) {
+                    window.setLocation(parseFloat(match[1]), parseFloat(match[2]));
+                } else {
+                    alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+                }
+            };
         }
     }
 
-    function toggleEdit(id) {
+    window.toggleEdit = function(id) {
         const form = document.getElementById('edit-form-' + id);
+        if (!form) return;
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
-    }
+    };
+});
 </script>
 @endpush
 

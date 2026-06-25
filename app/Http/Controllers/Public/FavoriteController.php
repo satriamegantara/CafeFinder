@@ -17,8 +17,11 @@ class FavoriteController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $cafes = $user->favoriteCafes()->where('status', 'active')->with('facilities')->paginate(12);
-        
+        $cafes = $user->favoriteCafes()
+            ->where('status', 'active')
+            ->with(['facilities', 'galleries'])
+            ->paginate(12);
+
         return view('public.cafes.favorites', compact('cafes'));
     }
 
