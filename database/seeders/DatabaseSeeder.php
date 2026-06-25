@@ -168,7 +168,7 @@ class DatabaseSeeder extends Seeder
                 'description' => $description,
                 'price_range' => $price,
                 'vibe' => $vibe,
-                'opening_hours' => sprintf('%02d:00 - %02d:00', rand(7, 12), rand(21, 24)),
+                'opening_hours' => $name === 'Ruang Nugas Space' ? '24 Jam' : sprintf('%02d:00 - %02d:00', rand(7, 12), rand(21, 24)),
                 'image' => $photoUrl . '?w=800',
                 'status' => 'active'
             ]);

@@ -28,6 +28,10 @@ class CafeController extends Controller
 
     public function index(Request $request)
     {
+        if (auth()->check() && auth()->user()->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         // Load user favorites early so views can safely call contains()
         if (auth()->check()) {
             auth()->user()->load('favoriteCafes');
@@ -59,31 +63,32 @@ class CafeController extends Controller
             $query->whereIn('city', $request->cities);
         }
 
-        // Filter by operational hours
+        // Filter by real-time status
+        if ($request->has('open_now') && $request->open_now === '1') {
+            $currentTime = now('Asia/Jakarta')->format('H:i');
+            $query->where(function ($q) use ($currentTime) {
+                $q->whereNotNull('opening_hours')
+                    ->whereRaw("
+                        CASE 
+                            WHEN opening_hours LIKE '%24 jam%' OR opening_hours LIKE '%24 Jam%' OR opening_hours = '00:00 - 24:00' THEN 1
+                            WHEN opening_hours LIKE '%-%' THEN
+                                CASE 
+                                    WHEN SUBSTRING_INDEX(opening_hours, ' - ', -1) >= SUBSTRING_INDEX(opening_hours, ' - ', 1) THEN
+                                        ? >= SUBSTRING_INDEX(opening_hours, ' - ', 1) AND ? <= SUBSTRING_INDEX(opening_hours, ' - ', -1)
+                                    ELSE
+                                        ? >= SUBSTRING_INDEX(opening_hours, ' - ', 1) OR ? <= SUBSTRING_INDEX(opening_hours, ' - ', -1)
+                                END
+                            ELSE 0
+                        END
+                     ", [$currentTime, $currentTime, $currentTime, $currentTime]);
+            });
+        }
+
+        // Filter by static schedule categories
         if ($request->has('operational_hours') && is_array($request->operational_hours)) {
             $hoursFilters = $request->operational_hours;
             $query->where(function ($q) use ($hoursFilters) {
                 foreach ($hoursFilters as $filter) {
-                    if ($filter === 'open_now') {
-                        $currentTime = now('Asia/Jakarta')->format('H:i');
-                        $q->orWhere(function ($subQ) use ($currentTime) {
-                            $subQ->whereNotNull('opening_hours')
-                                ->whereRaw("
-                                    CASE 
-                                        WHEN opening_hours LIKE '%24 jam%' OR opening_hours LIKE '%24 Jam%' OR opening_hours = '00:00 - 24:00' THEN 1
-                                        WHEN opening_hours LIKE '%-%' THEN
-                                            CASE 
-                                                WHEN SUBSTRING_INDEX(opening_hours, ' - ', -1) >= SUBSTRING_INDEX(opening_hours, ' - ', 1) THEN
-                                                    ? >= SUBSTRING_INDEX(opening_hours, ' - ', 1) AND ? <= SUBSTRING_INDEX(opening_hours, ' - ', -1)
-                                                ELSE
-                                                    ? >= SUBSTRING_INDEX(opening_hours, ' - ', 1) OR ? <= SUBSTRING_INDEX(opening_hours, ' - ', -1)
-                                            END
-                                        ELSE 0
-                                    END
-                                 ", [$currentTime, $currentTime, $currentTime, $currentTime]);
-                        });
-                    }
-
                     if ($filter === 'open_24') {
                         $q->orWhere('opening_hours', 'like', '%24 jam%')
                             ->orWhere('opening_hours', 'like', '%24 Jam%')

@@ -73,7 +73,9 @@
 
             <!-- Desktop Navigation -->
             <div class="nav-links-desktop">
-                <a href="{{ route('cafes.index') }}" style="font-weight: 600; font-size: 0.9rem; color: var(--coffee-dark);">Jelajahi</a>
+                @if(auth()->guest() || !auth()->user()->isAdmin())
+                    <a href="{{ route('cafes.index') }}" style="font-weight: 600; font-size: 0.9rem; color: var(--coffee-dark);">Jelajahi</a>
+                @endif
                 
                 @auth
                     @if(auth()->user()->isAdmin())
@@ -110,7 +112,9 @@
     </div>
     
     <a href="{{ route('home') }}" class="mobile-nav-link">Beranda</a>
-    <a href="{{ route('cafes.index') }}" class="mobile-nav-link">Jelajahi Kafe</a>
+    @if(auth()->guest() || !auth()->user()->isAdmin())
+        <a href="{{ route('cafes.index') }}" class="mobile-nav-link">Jelajahi Kafe</a>
+    @endif
     
     @auth
         @if(auth()->user()->isAdmin())

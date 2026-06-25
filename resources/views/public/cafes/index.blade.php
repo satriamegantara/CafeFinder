@@ -757,16 +757,23 @@
                     </div>
                 </div>
 
-                {{-- JAM OPERASIONAL --}}
+                {{-- STATUS OPERASIONAL --}}
                 <div class="filter-section">
-                    <h4 class="filter-section-title">Jam Operasional</h4>
+                    <h4 class="filter-section-title">Status</h4>
                     <div class="facility-checkbox-list">
                         <label class="facility-checkbox">
-                            <input type="checkbox" name="operational_hours[]" value="open_now" 
-                                   {{ is_array(request('operational_hours')) && in_array('open_now', request('operational_hours')) ? 'checked' : '' }}
+                            <input type="checkbox" name="open_now" value="1" 
+                                   {{ request('open_now') === '1' ? 'checked' : '' }}
                                    onchange="submitFilterForm()">
-                            Buka Sekarang
+                            <strong>Buka Sekarang</strong>
                         </label>
+                    </div>
+                </div>
+
+                {{-- JAM OPERASIONAL (KATEGORI JADWAL) --}}
+                <div class="filter-section">
+                    <h4 class="filter-section-title">Karakteristik Jadwal</h4>
+                    <div class="facility-checkbox-list">
                         <label class="facility-checkbox">
                             <input type="checkbox" name="operational_hours[]" value="open_24" 
                                    {{ is_array(request('operational_hours')) && in_array('open_24', request('operational_hours')) ? 'checked' : '' }}
@@ -777,13 +784,13 @@
                             <input type="checkbox" name="operational_hours[]" value="open_early" 
                                    {{ is_array(request('operational_hours')) && in_array('open_early', request('operational_hours')) ? 'checked' : '' }}
                                    onchange="submitFilterForm()">
-                            Buka Pagi (s/d 09:00)
+                            Buka Lebih Awal (Pagi)
                         </label>
                         <label class="facility-checkbox">
                             <input type="checkbox" name="operational_hours[]" value="close_late" 
                                    {{ is_array(request('operational_hours')) && in_array('close_late', request('operational_hours')) ? 'checked' : '' }}
                                    onchange="submitFilterForm()">
-                            Tutup Malam (di atas 22:00)
+                            Tutup Larut Malam
                         </label>
                     </div>
                 </div>

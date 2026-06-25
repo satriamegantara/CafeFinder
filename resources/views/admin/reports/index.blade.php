@@ -717,7 +717,7 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 
     // ── Cek Data Kosong (TC-063) ─────────────────────────────────────────
-    // Empty state sudah ditampilkan di HTML (blade @if !$hasActivity).
+    // Empty state sudah ditampilkan di HTML (blade if !$hasActivity).
     // Tidak perlu alert()/modal otomatis yang redundant.
     const hasActivity = {{ $hasActivity ? 'true' : 'false' }};
 

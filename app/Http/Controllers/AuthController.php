@@ -45,6 +45,10 @@ class AuthController extends Controller
                 $user->id
             );
 
+            if ($user->isAdmin()) {
+                return redirect()->intended('/admin/dashboard');
+            }
+
             return redirect()->intended('/');
         }
 
