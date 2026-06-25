@@ -60,10 +60,24 @@
     @media (max-width: 992px) {
         .profile-grid {
             grid-template-columns: 1fr;
-            gap: 2rem;
+            gap: 1.5rem;
         }
         .profile-layout-container {
             margin-top: 1.5rem;
+        }
+        .profile-sidebar {
+            position: static;
+        }
+        .profile-content-card {
+            padding: 1.75rem 1.25rem;
+            min-height: auto;
+        }
+        .profile-hero-banner {
+            padding: 0 1.5rem;
+            height: 140px;
+        }
+        .profile-hero-banner h1 {
+            font-size: 1.5rem !important;
         }
     }
 
