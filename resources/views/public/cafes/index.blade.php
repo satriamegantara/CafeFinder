@@ -6,7 +6,7 @@
 <style>
 /* Explore Page layout styling */
 .explore-container {
-    padding: 3.5rem 0;
+    padding: 3.5rem 1.5rem;
 }
 
 .explore-layout {
@@ -15,15 +15,35 @@
     gap: 2.5rem;
 }
 
-@media (max-width: 992px) {
-    .explore-layout {
-        grid-template-columns: 1fr;
-    }
-    .filter-sidebar {
-        position: relative;
-        top: 0 !important;
-        margin-bottom: 2rem;
-    }
+/* Mobile Filter Toggle Button */
+.mobile-filter-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    width: 100%;
+    background: var(--white);
+    color: var(--coffee-dark);
+    border: 1.5px solid rgba(74, 52, 42, 0.1);
+    padding: 0.85rem 1.5rem;
+    border-radius: 16px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(74, 52, 42, 0.02);
+    margin-bottom: 1.5rem;
+}
+
+.mobile-filter-btn:hover {
+    background: var(--latte-light);
+    border-color: var(--primary);
+}
+
+.mobile-filter-btn.active {
+    background: var(--coffee-dark);
+    color: var(--white);
+    border-color: var(--coffee-dark);
 }
 
 /* Sidebar filter styling */
@@ -660,6 +680,40 @@
     cursor: not-allowed;
     pointer-events: none;
 }
+
+@media (max-width: 992px) {
+    .explore-layout {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+    
+    .mobile-filter-btn {
+        display: flex;
+    }
+    
+    .filter-sidebar {
+        position: relative;
+        top: 0 !important;
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        padding: 0 2rem;
+        margin-bottom: 0;
+        border: none;
+        box-shadow: none;
+        transition: max-height 0.35s ease-out, opacity 0.3s ease, margin 0.3s ease, padding 0.3s ease;
+    }
+    
+    .filter-sidebar.show {
+        max-height: 2000px;
+        opacity: 1;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        border: 1px solid rgba(74, 52, 42, 0.08);
+        box-shadow: 0 10px 30px rgba(74, 52, 42, 0.03);
+        overflow-y: visible;
+    }
+}
 </style>
 @endpush
 
@@ -713,6 +767,11 @@
     @endif
 
     <div class="explore-layout">
+        <!-- Mobile Filter Toggle Button -->
+        <button type="button" class="mobile-filter-btn" onclick="toggleMobileFilters()">
+            <i class="fas fa-filter"></i> <span>Tampilkan Filter</span>
+        </button>
+
         {{-- Left: Sidebar Filter --}}
         <aside class="filter-sidebar">
             <form id="filterForm" action="{{ route('cafes.index') }}" method="GET">
@@ -978,6 +1037,13 @@
             fetchUrl = `${form.action}?${params.toString()}`;
         }
         
+        // Simpan posisi scroll window dan sidebar sebelum update
+        sessionStorage.setItem('filterScrollY', window.scrollY);
+        const sidebar = document.querySelector('.filter-sidebar');
+        if (sidebar) {
+            sessionStorage.setItem('sidebarScrollTop', sidebar.scrollTop);
+        }
+        
         // Show loading state by dimming the main content
         const mainContent = document.querySelector('main');
         if (mainContent) mainContent.style.opacity = '0.5';
@@ -1003,6 +1069,17 @@
             
             // Update URL
             window.history.pushState({}, '', fetchUrl);
+            
+            // Kembalikan posisi scroll window dan sidebar setelah AJAX update selesai
+            const scrollY = sessionStorage.getItem('filterScrollY');
+            if (scrollY) {
+                window.scrollTo(0, parseInt(scrollY));
+            }
+            const sidebarScroll = sessionStorage.getItem('sidebarScrollTop');
+            const sidebarEl = document.querySelector('.filter-sidebar');
+            if (sidebarScroll && sidebarEl) {
+                sidebarEl.scrollTop = parseInt(sidebarScroll);
+            }
         })
         .catch(error => {
             console.error('AJAX Filter Error:', error);
@@ -1074,6 +1151,21 @@
     document.addEventListener('DOMContentLoaded', () => {
         bindPaginationAjax();
         
+        // Kembalikan posisi scroll window dan sidebar jika halaman di-reload penuh
+        const scrollY = sessionStorage.getItem('filterScrollY');
+        if (scrollY) {
+            window.scrollTo(0, parseInt(scrollY));
+            sessionStorage.removeItem('filterScrollY');
+        }
+        const sidebarScroll = sessionStorage.getItem('sidebarScrollTop');
+        if (sidebarScroll) {
+            const sidebarEl = document.querySelector('.filter-sidebar');
+            if (sidebarEl) {
+                sidebarEl.scrollTop = parseInt(sidebarScroll);
+            }
+            sessionStorage.removeItem('sidebarScrollTop');
+        }
+        
         // Also handle back/forward buttons
         window.addEventListener('popstate', () => {
             window.location.reload();
@@ -1119,6 +1211,24 @@
     function promptLogin() {
         if (confirm('Anda perlu masuk (login) terlebih dahulu untuk membookmark kafe ke wishlist. Ingin login sekarang?')) {
             window.location.href = "{{ route('login') }}";
+        }
+    }
+
+    function toggleMobileFilters() {
+        const sidebar = document.querySelector('.filter-sidebar');
+        const btn = document.querySelector('.mobile-filter-btn');
+        const btnText = btn.querySelector('span');
+        const btnIcon = btn.querySelector('i');
+        
+        sidebar.classList.toggle('show');
+        btn.classList.toggle('active');
+        
+        if (sidebar.classList.contains('show')) {
+            btnText.textContent = 'Sembunyikan Filter';
+            btnIcon.className = 'fas fa-times';
+        } else {
+            btnText.textContent = 'Tampilkan Filter';
+            btnIcon.className = 'fas fa-filter';
         }
     }
 </script>

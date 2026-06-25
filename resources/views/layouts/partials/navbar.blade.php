@@ -142,9 +142,17 @@
         const overlay = document.getElementById('navOverlay');
 
         function toggleNav() {
-            nav.classList.toggle('active');
+            const isActive = nav.classList.toggle('active');
             overlay.classList.toggle('active');
-            document.body.style.overflow = nav.classList.contains('active') ? 'hidden' : '';
+            
+            if (isActive) {
+                const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
+                document.body.style.paddingRight = `${scrollbarWidth}px`;
+                document.body.style.overflow = 'hidden';
+            } else {
+                document.body.style.paddingRight = '';
+                document.body.style.overflow = '';
+            }
         }
 
         if(toggle) toggle.addEventListener('click', toggleNav);
