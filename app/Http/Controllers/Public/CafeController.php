@@ -195,7 +195,7 @@ class CafeController extends Controller
                     $favVibes = array_merge($favVibes, $fav->vibe_array);
                     $favFacIds = array_merge($favFacIds, $fav->facilities->pluck('id')->toArray());
                 }
-
+                //Hitung kemunculan vibe dan fasilitas favorit, lalu ambil yang paling sering muncul
                 $vibeCounts = array_count_values($favVibes);
                 arsort($vibeCounts);
                 $topVibes = array_slice(array_keys($vibeCounts), 0, 2);
