@@ -11,9 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('cafes', function (Blueprint $table) {
-            $table->string('google_maps_url', 500)->nullable()->after('longitude');
-        });
+        // File ini dimatikan karena konflik dengan migrasi master
     }
 
     /**
@@ -21,8 +19,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('cafes', function (Blueprint $table) {
-            $table->dropColumn('google_maps_url');
-        });
+        //
     }
 };

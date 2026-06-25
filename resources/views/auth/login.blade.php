@@ -76,6 +76,13 @@
 .auth-link:hover {
     color: var(--primary-light);
 }
+    @media (max-width: 480px) {
+        .auth-page { padding: 1rem 0; align-items: flex-start; }
+        .auth-card { border-radius: 0; box-shadow: none; border-left: none; border-right: none; }
+        .auth-header { padding: 2.5rem 1.5rem 1rem; }
+        .auth-body { padding: 1.5rem; }
+        .auth-footer { padding: 1.5rem; }
+    }
 </style>
 @endpush
 
