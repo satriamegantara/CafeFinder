@@ -2020,18 +2020,4 @@
                     }
                 </script>
 
-                @if(auth()->check() && (!method_exists(auth()->user(), 'isAdmin') || !auth()->user()->isAdmin()))
-                    @if(!session()->has('onboarding_shown'))
-                        @php session()->put('onboarding_shown', true); @endphp
-                        <script>
-                            document.addEventListener('DOMContentLoaded', function() {
-                                setTimeout(function() {
-                                    if(typeof openWizard === 'function') {
-                                        openWizard();
-                                    }
-                                }, 800);
-                            });
-                        </script>
-                    @endif
-                @endif
-            @endpush
+                @endpush

@@ -701,13 +701,7 @@
                         </div>
                         
                         @forelse($reviews as $review)
-                            <div class="review-history-item">
-                                @if($review->rating === 5)
-                                    <div class="featured-review-badge">
-                                        <i class="fas fa-award"></i> Ulasan Unggulan
-                                    </div>
-                                @endif
-                                
+                            <div class="review-history-item">                                
                                 <div class="d-flex-between">
                                     <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--coffee-dark);">
                                         <a href="{{ route('cafes.show', $review->cafe->id) }}" style="color: var(--coffee-dark); transition: color 0.2s;" onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--coffee-dark)'">

@@ -1,0 +1,872 @@
+/* =========================================================
+   CafeFinder — Global Mobile-Responsive Overrides
+   Target: small Android screens (320px – 480px) and below
+   ========================================================= */
+
+/* ---------- Breakpoints ----------
+   - xs:  ≤ 380px  (smallest Android)
+   - sm:  ≤ 480px  (small Android)
+   - md:  ≤ 640px  (large Android / small tablet)
+   - lg:  ≤ 768px  (tablet)
+   - xl:  ≤ 992px  (small desktop)
+============================================================ */
+
+/* =========================================================
+   1. GLOBAL FIXES
+   ========================================================= */
+html, body {
+    overflow-x: hidden;
+    max-width: 100vw;
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Prevent long words/URLs from forcing horizontal scroll */
+* {
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+}
+
+/* =========================================================
+   2. CONTAINER FIX (smaller padding on mobile)
+   ========================================================= */
+@media (max-width: 640px) {
+    .container {
+        padding: 0 1rem;
+    }
+}
+
+@media (max-width: 380px) {
+    .container {
+        padding: 0 0.75rem;
+    }
+}
+
+/* =========================================================
+   3. NAVBAR — hamburger for mobile
+   ========================================================= */
+@media (max-width: 768px) {
+    .navbar-inner {
+        flex-wrap: wrap;
+    }
+    .navbar-brand-text {
+        font-size: 1.1rem !important;
+    }
+    .navbar-hamburger {
+        display: flex !important;
+    }
+    .navbar-menu {
+        display: none;
+        width: 100%;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid rgba(74, 52, 42, 0.08);
+        margin-top: 1rem;
+    }
+    .navbar-menu.open {
+        display: flex;
+    }
+    .navbar-menu a {
+        padding: 0.75rem 0.5rem !important;
+        border-radius: 10px;
+    }
+    .navbar-menu a:hover {
+        background: rgba(74, 52, 42, 0.04);
+    }
+    .navbar-user-actions {
+        margin-left: 0 !important;
+        padding-left: 0 !important;
+        border-left: none !important;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.5rem !important;
+    }
+    .navbar-user-actions form {
+        display: flex;
+    }
+    .navbar-user-actions form button {
+        width: 100%;
+        justify-content: center;
+    }
+    .navbar-user-actions a.btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+@media (min-width: 769px) {
+    .navbar-hamburger {
+        display: none !important;
+    }
+}
+
+.navbar-hamburger {
+    display: none;
+    background: transparent;
+    border: 1.5px solid rgba(74, 52, 42, 0.12);
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--coffee-dark);
+    font-size: 1.05rem;
+    transition: all 0.2s;
+}
+.navbar-hamburger:hover {
+    background: rgba(74, 52, 42, 0.05);
+}
+
+/* =========================================================
+   4. CHATBOT — full screen on small Android
+   ========================================================= */
+@media (max-width: 480px) {
+    .chatbot-bubble {
+        bottom: 16px;
+        right: 16px;
+        width: 54px;
+        height: 54px;
+    }
+    .chatbot-bubble i {
+        font-size: 1.25rem !important;
+    }
+    .chatbot-window {
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        max-width: 100vw;
+        border-radius: 0;
+        transform: translateY(100%);
+    }
+    .chatbot-window.active {
+        transform: translateY(0);
+    }
+    .chatbot-header {
+        padding: 1rem 1.1rem;
+    }
+    .chatbot-header-title {
+        font-size: 0.95rem;
+    }
+    .chatbot-messages {
+        padding: 1rem;
+    }
+    .chat-msg {
+        font-size: 0.85rem;
+        max-width: 90%;
+    }
+    .chatbot-suggestions {
+        padding: 0.75rem 1rem;
+    }
+    .chatbot-sug-pill {
+        font-size: 0.7rem;
+        padding: 0.4rem 0.75rem;
+    }
+    .chatbot-input-area {
+        padding: 0.75rem 1rem;
+    }
+}
+
+@media (min-width: 481px) and (max-width: 640px) {
+    .chatbot-window {
+        right: 12px;
+        bottom: 80px;
+        width: calc(100vw - 24px);
+        height: 70vh;
+        max-width: 380px;
+    }
+    .chatbot-bubble {
+        bottom: 16px;
+        right: 16px;
+    }
+}
+
+/* =========================================================
+   5. HERO SECTION (Home)
+   ========================================================= */
+@media (max-width: 480px) {
+    .hero-title {
+        font-size: 1.9rem !important;
+        line-height: 1.15;
+    }
+    .hero-subtitle {
+        font-size: 0.95rem !important;
+        margin-bottom: 1.75rem !important;
+    }
+    .hero-badge {
+        font-size: 0.78rem !important;
+        padding: 0.4rem 1rem !important;
+        margin-bottom: 1.25rem !important;
+    }
+    .hero-search-container {
+        padding: 0.35rem 0.35rem 0.35rem 1rem !important;
+    }
+    .hero-search input {
+        font-size: 0.875rem;
+    }
+    .hero-search button {
+        padding: 0.65rem 1.25rem !important;
+        font-size: 0.85rem !important;
+    }
+    .hero-image-wrapper {
+        height: 220px !important;
+        border-width: 4px !important;
+    }
+    .floating-recommend-card {
+        bottom: 1rem !important;
+        left: 1rem !important;
+        right: 1rem !important;
+        padding: 0.85rem 1.1rem !important;
+    }
+    .rec-title {
+        font-size: 0.95rem !important;
+    }
+    .rec-badge {
+        font-size: 0.65rem !important;
+    }
+    .rec-arrow-btn {
+        width: 34px !important;
+        height: 34px !important;
+    }
+}
+
+@media (max-width: 380px) {
+    .hero-title {
+        font-size: 1.65rem !important;
+    }
+    .hero-search button {
+        padding: 0.6rem 1rem !important;
+        font-size: 0.8rem !important;
+    }
+}
+
+/* =========================================================
+   6. CATEGORY PILLS (Home)
+   ========================================================= */
+@media (max-width: 480px) {
+    .categories-wrapper {
+        margin-bottom: 3.5rem !important;
+    }
+    .category-pill {
+        padding: 0.6rem 1.1rem !important;
+        font-size: 0.8rem !important;
+    }
+    .category-pill i {
+        font-size: 0.8rem !important;
+    }
+}
+
+/* =========================================================
+   7. SECTION HEADERS (Home)
+   ========================================================= */
+@media (max-width: 640px) {
+    .section-header-redesign {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.75rem !important;
+    }
+    .section-header-redesign h2 {
+        font-size: 1.65rem !important;
+    }
+    .section-header-redesign p {
+        font-size: 0.9rem !important;
+    }
+}
+
+/* =========================================================
+   8. CARDS (Home - large/horizontal/small)
+   ========================================================= */
+@media (max-width: 480px) {
+    .card-large {
+        min-height: 380px !important;
+        border-radius: 24px !important;
+    }
+    .card-large-content {
+        padding: 1.5rem !important;
+    }
+    .card-large-badges {
+        top: 1.25rem !important;
+        left: 1.25rem !important;
+        right: 1.25rem !important;
+    }
+    .card-large-title {
+        font-size: 1.4rem !important;
+    }
+    .card-horizontal {
+        border-radius: 22px !important;
+    }
+    .card-horizontal-image {
+        height: 170px !important;
+    }
+    .card-horizontal-body {
+        padding: 1.25rem !important;
+    }
+    .card-horizontal-title {
+        font-size: 1.1rem !important;
+    }
+    .card-horizontal-desc {
+        font-size: 0.85rem !important;
+        margin-bottom: 0.85rem !important;
+    }
+    .card-small {
+        border-radius: 22px !important;
+    }
+    .card-small-body {
+        padding: 1rem 1.25rem !important;
+    }
+    .card-small-title {
+        font-size: 1rem !important;
+    }
+}
+
+/* =========================================================
+   9. TRENDING BANNER (Home)
+   ========================================================= */
+@media (max-width: 640px) {
+    .trending-banner {
+        padding: 2.5rem 1.5rem !important;
+        border-radius: 28px !important;
+        margin-bottom: 4rem !important;
+    }
+    .trending-title {
+        font-size: 1.6rem !important;
+        margin-bottom: 2rem !important;
+    }
+    .slanted-card {
+        height: 240px !important;
+        width: 90% !important;
+        transform: rotate(0deg) !important;
+    }
+    .trending-item {
+        gap: 1rem !important;
+    }
+    .trending-number {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.9rem !important;
+    }
+    .trending-name {
+        font-size: 1rem !important;
+    }
+    .trending-desc {
+        font-size: 0.85rem !important;
+    }
+}
+
+/* =========================================================
+   10. CTA SECTION (Home)
+   ========================================================= */
+@media (max-width: 640px) {
+    .cta-section-modern {
+        padding: 3rem 1.5rem !important;
+        border-radius: 28px !important;
+    }
+    .cta-title-redesign {
+        font-size: 1.6rem !important;
+    }
+    .cta-subtitle-redesign {
+        font-size: 0.95rem !important;
+        margin-bottom: 2rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cta-section-modern {
+        padding: 2.5rem 1.25rem !important;
+    }
+    .cta-title-redesign {
+        font-size: 1.4rem !important;
+    }
+}
+
+/* =========================================================
+   11. RECOMMENDATION WIZARD MODAL
+   ========================================================= */
+@media (max-width: 640px) {
+    .recommend-modal {
+        padding: 0 !important;
+        align-items: flex-end !important;
+    }
+    .modal-content {
+        max-width: 100% !important;
+        max-height: 92vh !important;
+        border-radius: 28px 28px 0 0 !important;
+    }
+    .modal-header {
+        padding: 1.25rem 1.25rem 1rem !important;
+    }
+    .modal-title {
+        font-size: 1.05rem !important;
+    }
+    .modal-body {
+        padding: 1.25rem !important;
+    }
+    .step-title {
+        font-size: 0.95rem !important;
+    }
+    .options-list {
+        gap: 0.65rem !important;
+    }
+    .option-btn {
+        padding: 0.9rem 0.65rem !important;
+        font-size: 0.82rem !important;
+        min-height: 78px !important;
+        border-radius: 14px !important;
+    }
+    .option-btn i {
+        font-size: 1.05rem !important;
+    }
+    .modal-footer {
+        padding: 0.85rem 1.25rem 1.15rem !important;
+    }
+    .wizard-prev-btn,
+    .wizard-submit-btn {
+        font-size: 0.8rem !important;
+        padding: 0.55rem 1rem !important;
+    }
+    .wizard-result-inner {
+        flex-direction: column;
+        gap: 1rem !important;
+    }
+    .wizard-result-image {
+        width: 100% !important;
+        height: 160px !important;
+    }
+    .wizard-result-top {
+        flex-wrap: wrap;
+    }
+    .match-score-badge {
+        font-size: 0.7rem !important;
+    }
+}
+
+/* =========================================================
+   12. FOOTER
+   ========================================================= */
+@media (max-width: 768px) {
+    footer > div > div:first-child {
+        gap: 2rem !important;
+        margin-bottom: 2rem !important;
+    }
+    footer > div > div:first-child > div {
+        min-width: 100% !important;
+    }
+    footer .footer-bottom {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.65rem !important;
+    }
+    footer .footer-bottom p,
+    footer .footer-bottom div {
+        text-align: center;
+    }
+}
+
+@media (max-width: 480px) {
+    footer {
+        padding: 3rem 0 2rem !important;
+    }
+    footer p {
+        font-size: 0.875rem !important;
+    }
+    footer h4 {
+        font-size: 0.78rem !important;
+    }
+    footer .footer-social a {
+        width: 36px !important;
+        height: 36px !important;
+    }
+}
+
+/* =========================================================
+   13. AUTH PAGES (Login / Register)
+   ========================================================= */
+@media (max-width: 480px) {
+    .auth-page {
+        padding: 1.5rem 0 !important;
+        align-items: flex-start;
+    }
+    .auth-card {
+        border-radius: 22px !important;
+        margin: 0 0.5rem;
+    }
+    .auth-header {
+        padding: 1.75rem 1.5rem 1rem !important;
+    }
+    .auth-icon {
+        width: 60px !important;
+        height: 60px !important;
+        border-radius: 20px !important;
+    }
+    .auth-icon i {
+        font-size: 1.5rem !important;
+    }
+    .auth-title {
+        font-size: 1.25rem !important;
+    }
+    .auth-subtitle {
+        font-size: 0.875rem !important;
+    }
+    .auth-body {
+        padding: 1.25rem 1.5rem 1.75rem !important;
+    }
+    .auth-footer {
+        padding: 1.15rem 1.5rem 1.5rem !important;
+    }
+    .form-control {
+        padding: 0.75rem 0.85rem !important;
+        font-size: 0.875rem !important;
+    }
+}
+
+@media (max-width: 360px) {
+    .auth-card {
+        margin: 0 0.25rem;
+    }
+    .auth-header,
+    .auth-body,
+    .auth-footer {
+        padding-left: 1.15rem !important;
+        padding-right: 1.15rem !important;
+    }
+}
+
+/* =========================================================
+   14. EXPLORE PAGE (cafes/index)
+   ========================================================= */
+@media (max-width: 992px) {
+    .explore-layout {
+        grid-template-columns: 1fr !important;
+        gap: 1.5rem !important;
+    }
+    .filter-sidebar {
+        position: relative !important;
+        top: 0 !important;
+        max-height: none !important;
+        margin-bottom: 1.5rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .explore-container {
+        padding: 1.75rem 0 !important;
+    }
+    .filter-sidebar {
+        padding: 1.5rem !important;
+        border-radius: 22px !important;
+    }
+    .filter-title {
+        font-size: 1.1rem !important;
+    }
+    .filter-section-title {
+        font-size: 0.7rem !important;
+    }
+    .cafe-grid {
+        grid-template-columns: 1fr !important;
+        gap: 1.25rem !important;
+    }
+    .cafe-card-image {
+        height: 170px !important;
+    }
+    .cafe-card-body {
+        padding: 1.1rem 1.25rem !important;
+    }
+    .cafe-card-title {
+        font-size: 1.05rem !important;
+    }
+    .sort-bar {
+        flex-direction: column;
+        align-items: stretch !important;
+        gap: 0.75rem !important;
+    }
+    .sort-bar select,
+    .sort-bar .result-count {
+        width: 100% !important;
+    }
+}
+
+/* =========================================================
+   15. CAFE DETAIL PAGE (show.blade)
+   ========================================================= */
+@media (max-width: 640px) {
+    .cafe-detail-hero {
+        height: 240px !important;
+    }
+    .cafe-detail-title {
+        font-size: 1.5rem !important;
+    }
+    .cafe-detail-tabs {
+        flex-wrap: wrap;
+        gap: 0.5rem !important;
+    }
+    .cafe-detail-tab {
+        padding: 0.55rem 0.9rem !important;
+        font-size: 0.8rem !important;
+    }
+    .cafe-detail-section {
+        padding: 1.25rem !important;
+    }
+    .review-card {
+        padding: 1.15rem !important;
+    }
+    .review-card-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 0.5rem;
+    }
+    .menu-grid {
+        grid-template-columns: 1fr !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .cafe-detail-hero {
+        height: 200px !important;
+    }
+    .cafe-detail-title {
+        font-size: 1.3rem !important;
+    }
+    .info-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+    .map-container iframe {
+        height: 220px !important;
+    }
+}
+
+/* =========================================================
+   16. FAVORITES & PROFILE
+   ========================================================= */
+@media (max-width: 480px) {
+    .favorites-grid,
+    .profile-stats-grid {
+        grid-template-columns: 1fr !important;
+    }
+    .profile-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem !important;
+    }
+    .profile-avatar {
+        margin: 0 auto;
+    }
+}
+
+/* =========================================================
+   17. ADMIN SIDEBAR — hamburger on mobile
+   ========================================================= */
+@media (max-width: 992px) {
+    body {
+        flex-direction: column;
+    }
+    .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: -100%;
+        width: 280px !important;
+        height: 100vh;
+        z-index: 200;
+        transition: left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.15);
+    }
+    .sidebar.open {
+        left: 0;
+    }
+    .main-content {
+        margin-left: 0 !important;
+        padding: 1.25rem !important;
+        padding-top: 4.5rem !important;
+        width: 100%;
+    }
+    .admin-hamburger {
+        display: flex !important;
+    }
+    .admin-sidebar-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(37, 23, 16, 0.5);
+        z-index: 199;
+    }
+    .admin-sidebar-backdrop.open {
+        display: block;
+    }
+}
+
+@media (min-width: 993px) {
+    .admin-hamburger,
+    .admin-sidebar-backdrop {
+        display: none !important;
+    }
+}
+
+.admin-hamburger {
+    display: none;
+    position: fixed;
+    top: 14px;
+    left: 14px;
+    z-index: 150;
+    background: var(--white);
+    border: 1.5px solid var(--gray-200);
+    border-radius: 10px;
+    width: 42px;
+    height: 42px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--gray-700);
+    font-size: 1.05rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
+}
+
+/* =========================================================
+   18. ADMIN TABLES — horizontal scroll on mobile
+   ========================================================= */
+@media (max-width: 768px) {
+    .table-responsive {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        margin: 0 -1.25rem;
+        padding: 0 1.25rem;
+    }
+    .table {
+        min-width: 580px;
+    }
+    .table th,
+    .table td {
+        padding: 0.75rem 0.85rem !important;
+        font-size: 0.8125rem;
+    }
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.85rem !important;
+    }
+    .stat-card {
+        padding: 1.15rem !important;
+    }
+    .stat-value {
+        font-size: 1.5rem !important;
+    }
+    .stat-label {
+        font-size: 0.78rem !important;
+    }
+    .stat-icon {
+        width: 42px !important;
+        height: 42px !important;
+        font-size: 1.05rem !important;
+    }
+    .top-bar {
+        flex-direction: column;
+        align-items: flex-start !important;
+        gap: 1rem;
+    }
+    .top-bar form.search-bar {
+        width: 100%;
+    }
+    .top-bar form.search-bar input,
+    .top-bar form.search-bar select {
+        flex: 1;
+        min-width: 0;
+    }
+    .page-title {
+        font-size: 1.4rem !important;
+    }
+    .page-description {
+        font-size: 0.85rem !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-grid {
+        grid-template-columns: 1fr 1fr !important;
+    }
+    .stat-card {
+        padding: 1rem !important;
+        border-radius: 16px !important;
+    }
+    .stat-value {
+        font-size: 1.3rem !important;
+    }
+    .stat-icon {
+        width: 38px !important;
+        height: 38px !important;
+        margin-bottom: 0.65rem !important;
+    }
+    .actions {
+        flex-wrap: wrap;
+    }
+    .actions .btn {
+        padding: 0.45rem 0.8rem !important;
+        font-size: 0.78rem !important;
+    }
+    .card-body {
+        padding: 1.15rem !important;
+    }
+}
+
+/* =========================================================
+   19. ADMIN FORMS (create / edit pages)
+   ========================================================= */
+@media (max-width: 640px) {
+    .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 0 !important;
+    }
+    .form-control {
+        font-size: 0.875rem !important;
+    }
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 0.65rem !important;
+    }
+    .form-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* =========================================================
+   20. GENERIC UTILITY — keep aspect ratios
+   ========================================================= */
+.aspect-16-9 {
+    aspect-ratio: 16 / 9;
+}
+.aspect-1-1 {
+    aspect-ratio: 1 / 1;
+}
+
+/* =========================================================
+   21. PREVENT HORIZONTAL OVERFLOW FROM ABSOLUTE ELEMENTS
+   ========================================================= */
+.bg-cafe-theme {
+    max-width: 100vw;
+}
+
+.coffee-bean {
+    max-width: 100px;
+}
+
+/* =========================================================
+   22. SAFE AREA / NOTCH (Android gesture bar)
+   ========================================================= */
+@supports (padding: max(0px)) {
+    @media (max-width: 480px) {
+        .chatbot-bubble {
+            bottom: max(16px, env(safe-area-inset-bottom));
+            right: max(16px, env(safe-area-inset-right));
+        }
+        footer {
+            padding-bottom: max(2rem, env(safe-area-inset-bottom)) !important;
+        }
+    }
+}

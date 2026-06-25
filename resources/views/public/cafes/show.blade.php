@@ -55,29 +55,71 @@
         }
 
         .detail-title-block h1 {
-            font-size: 2.5rem; font-weight: 800; color: var(--coffee-dark); margin-bottom: 0.5rem;
-            letter-spacing: -0.02em; display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--coffee-dark);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
         }
+
         .verified-badge {
-            background: rgba(74, 52, 42, 0.05); border: 1px solid rgba(74, 52, 42, 0.1);
-            color: var(--primary); font-size: 0.725rem; font-weight: 800;
-            padding: 0.25rem 0.75rem; border-radius: 50px; text-transform: uppercase;
+            background: rgba(74, 52, 42, 0.05);
+            border: 1px solid rgba(74, 52, 42, 0.1);
+            color: var(--primary);
+            font-size: 0.725rem;
+            font-weight: 800;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            text-transform: uppercase;
         }
+
         .detail-meta-line {
-            display: flex; align-items: center; gap: 1.15rem; font-size: 0.9rem;
-            font-weight: 600; color: var(--gray-500); flex-wrap: wrap;
+            display: flex;
+            align-items: center;
+            gap: 1.15rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            flex-wrap: wrap;
         }
-        .detail-meta-line i { color: var(--warning); }
-        .action-buttons { display: flex; gap: 0.75rem; }
+
+        .detail-meta-line i {
+            color: var(--warning);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.75rem;
+        }
+
         .action-btn {
-            background: var(--white); border: 1.5px solid rgba(74, 52, 42, 0.1);
-            border-radius: 50px; padding: 0.65rem 1.35rem; font-size: 0.875rem; font-weight: 700;
-            color: var(--coffee-dark); display: inline-flex; align-items: center; gap: 0.5rem;
-            cursor: pointer; transition: all 0.3s;
+            background: var(--white);
+            border: 1.5px solid rgba(74, 52, 42, 0.1);
+            border-radius: 50px;
+            padding: 0.65rem 1.35rem;
+            font-size: 0.875rem;
+            font-weight: 700;
+            color: var(--coffee-dark);
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
         }
-        .action-btn:hover { border-color: var(--primary); background: rgba(74, 52, 42, 0.02); }
+
+        .action-btn:hover {
+            border-color: var(--primary);
+            background: rgba(74, 52, 42, 0.02);
+        }
+
         .action-btn.active {
-            background: var(--coffee-dark); border-color: var(--coffee-dark); color: var(--white);
+            background: var(--coffee-dark);
+            border-color: var(--coffee-dark);
+            color: var(--white);
         }
 
         @media (max-width: 640px) {
@@ -85,15 +127,18 @@
                 flex-direction: column;
                 align-items: stretch;
             }
+
             .detail-title-block h1 {
                 font-size: 1.85rem !important;
                 line-height: 1.2;
             }
+
             .action-buttons {
                 width: 100%;
                 display: flex !important;
                 gap: 0.5rem;
             }
+
             .action-buttons .action-btn {
                 flex: 1;
                 justify-content: center;
@@ -101,7 +146,7 @@
                 font-size: 0.8rem;
             }
         }
-        
+
         .gallery-grid {
             display: grid;
             grid-template-columns: 2fr 1fr 1fr;
@@ -116,7 +161,10 @@
                 grid-template-columns: 1fr 1fr;
                 height: 350px;
             }
-            .gallery-secondary-2 { display: none; }
+
+            .gallery-secondary-2 {
+                display: none;
+            }
         }
 
         @media (max-width: 640px) {
@@ -125,7 +173,11 @@
                 grid-template-rows: 250px 180px;
                 height: auto;
             }
-            .gallery-secondary-1, .gallery-tertiary { display: none; }
+
+            .gallery-secondary-1,
+            .gallery-tertiary {
+                display: none;
+            }
         }
 
         .gallery-item {
@@ -433,6 +485,7 @@
         }
 
         .rec-drink-name {
+            color: var(--white);
             font-size: 1.5rem;
             font-weight: 800;
             margin-bottom: 0.75rem;
@@ -526,12 +579,21 @@
             margin-bottom: 1.25rem;
         }
 
-        #map {
+        .map-iframe-wrapper {
+            position: relative;
             height: 220px;
             border-radius: 20px;
             margin-bottom: 1.25rem;
-            z-index: 0;
+            overflow: hidden;
             border: 1px solid rgba(74, 52, 42, 0.06);
+            background: var(--gray-50);
+        }
+
+        .map-iframe-wrapper iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
         }
 
         .map-address {
@@ -981,7 +1043,7 @@
                         <div class="stat-card-label">Review</div>
                     </div>
                     <div class="stat-card">
-                        <div class="stat-card-value">{{ round(4.2 + (sin($cafe->id) + 1.0) * 0.35, 1) }}/5</div>
+                        <div class="stat-card-value">{{ number_format($cafe->average_rating, 1) }}/5</div>
                         <div class="stat-card-label">Wifi Speed</div>
                     </div>
                     <div class="stat-card">
@@ -1015,363 +1077,359 @@
                     </div>
                 </div>
 
-                {{-- Reviews Block --}}
+                {{-- Peta Lokasi (tetap di kolom utama karena konten informatif utama) --}}
                 <div class="detail-section">
-                    <div class="review-header-block">
-                        <h3 class="detail-section-title" style="margin-bottom: 0;">Apa Kata Mereka?</h3>
+                    <h3 class="detail-section-title">Lokasi</h3>
+                    <div class="map-card">
+                        @if($cafe->maps_embed_url)
+                            <div class="map-iframe-wrapper">
+                                <iframe src="{{ $cafe->maps_embed_url }}" style="border:0;" allowfullscreen="" loading="lazy"
+                                    referrerpolicy="no-referrer-when-downgrade" title="Peta lokasi {{ $cafe->name }}">
+                                </iframe>
+                            </div>
+                        @else
+                            <div
+                                style="background: var(--gray-50); height: 180px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; border: 1px dashed var(--gray-200); margin-bottom: 1rem;">
+                                <i class="fas fa-map-marked-alt"
+                                    style="font-size: 2rem; color: var(--gray-300); margin-bottom: 0.75rem;"></i>
+                                <p style="font-size: 0.8rem; color: var(--gray-500); font-weight: 500;">Peta belum
+                                    tersedia untuk kafe ini.</p>
+                            </div>
+                        @endif
+                        <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
+                        <a href="{{ $cafe->maps_url ?? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}"
+                            target="_blank" class="directions-link">
+                            Buka di Google Maps <i class="fas fa-external-link-alt"
+                                style="font-size: 0.75rem; margin-left: 0.25rem;"></i>
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Rating & Review Section (dipindahkan ke kolom utama, di bawah Lokasi) --}}
+                <div class="detail-section" id="ratingReviewSection">
+                    <h3 class="detail-section-title">Rating & Review</h3>
+                    <div class="review-header-block" style="margin-bottom: 1.5rem;">
+                        <p style="color: var(--gray-500); font-size: 0.9rem; margin: 0;">Berikan pengalamanmu atau baca
+                            ulasan
+                            dari pengunjung lain.</p>
                     </div>
 
-                    <!-- Map Card -->
-                        <div class="map-card">
-                            <h3 class="map-title">Lokasi</h3>
-                            @if($cafe->latitude && $cafe->longitude)
-                                <div id="map"></div>
-                            @else
-                                <div
-                                    style="background: var(--gray-50); height: 180px; border-radius: 12px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1rem; border: 1px dashed var(--gray-200); margin-bottom: 1rem;">
-                                    <i class="fas fa-map-marked-alt"
-                                        style="font-size: 2rem; color: var(--gray-300); margin-bottom: 0.75rem;"></i>
-                                    <p style="font-size: 0.8rem; color: var(--gray-500); font-weight: 500;">Peta interaktif
-                                        tidak tersedia untuk kafe ini.</p>
-                                </div>
-                            @endif
-                            <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
-                            <a href="{{ $cafe->maps_url ?? 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}"
-                                target="_blank" class="directions-link">
-                                Buka di Google Maps <i class="fas fa-external-link-alt"
-                                    style="font-size: 0.75rem; margin-left: 0.25rem;"></i>
+                    @auth
+                        {{-- Add Review Form / User's Existing Review --}}
+                        <div class="card" id="addReviewForm"
+                            style="margin-bottom: 1.5rem; border-radius: 24px; border: 1px solid rgba(74, 52, 42, 0.08); box-shadow: 0 8px 24px rgba(74, 52, 42, 0.01);">
+                            <div class="card-body" style="padding: 1.5rem;">
+                                <h3
+                                    style="font-size: 1.05rem; font-weight: 800; margin-bottom: 1.25rem; color: var(--coffee-dark);">
+                                    Bagikan Pengalamanmu</h3>
+
+                                @if(session('success'))
+                                    <div
+                                        style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                                        <i class="fas fa-check-circle"></i> {{ session('success') }}
+                                    </div>
+                                @endif
+
+                                @if($userReview)
+                                    <div
+                                        style="border: 1px solid rgba(74, 52, 42, 0.08); border-radius: 16px; padding: 1.5rem; background: rgba(74, 52, 42, 0.02);">
+                                        <div
+                                            style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                                            <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">Ulasan
+                                                Anda</span>
+                                            <span
+                                                style="font-size: 0.8rem; color: var(--gray-400);">{{ $userReview->created_at->diffForHumans() }}</span>
+                                        </div>
+                                        <div style="display: flex; gap: 0.25rem; color: var(--warning); margin-bottom: 1rem;">
+                                            @for($i = 1; $i <= 5; $i++)
+                                                @if($i <= $userReview->rating)
+                                                    <i class="fas fa-star" style="font-size: 1.25rem;"></i>
+                                                @else
+                                                    <i class="far fa-star" style="font-size: 1.25rem;"></i>
+                                                @endif
+                                            @endfor
+                                        </div>
+                                        @if($userReview->comment)
+                                            <p
+                                                style="color: var(--gray-600); line-height: 1.6; font-size: 0.9375rem; margin: 0 0 1rem 0;">
+                                                {{ $userReview->comment }}
+                                            </p>
+                                        @endif
+                                        @if($userReview->images->count() > 0)
+                                            <div
+                                                style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
+                                                @foreach($userReview->images as $img)
+                                                    <div
+                                                        style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); aspect-ratio: 1/1;">
+                                                        <img src="{{ $img->image_url }}" alt="Your review photo"
+                                                            style="width: 100%; height: 100%; object-fit: cover;">
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <div style="margin-top: 1.25rem; text-align: right;">
+                                        <button
+                                            onclick="document.getElementById('editReviewForm').style.display = 'block'; this.style.display = 'none';"
+                                            style="background: transparent; border: none; color: var(--primary); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0;">
+                                            <i class="fas fa-pencil-alt"></i> Edit Ulasan
+                                        </button>
+                                    </div>
+                                    {{-- Edit Form (hidden by default) --}}
+                                    <div id="editReviewForm"
+                                        style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(74, 52, 42, 0.08);">
+                                        <p
+                                            style="font-size: 0.9rem; font-weight: 700; color: var(--coffee-dark); margin-bottom: 1rem;">
+                                            Edit Ulasan Anda</p>
+                                        <form action="{{ route('reviews.store', $cafe) }}" method="POST"
+                                            enctype="multipart/form-data">
+                                            @csrf
+                                            <div style="margin-bottom: 1.25rem;">
+                                                <label
+                                                    style="display: block; margin-bottom: 0.65rem; font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Rating</label>
+                                                <div class="star-rating" id="starRatingEdit">
+                                                    @for($i = 1; $i <= 5; $i++)
+                                                        <i class="fas fa-star" data-value="{{ $i }}" onclick="setRatingEdit({{ $i }})"
+                                                            onmouseover="hoverStarEdit({{ $i }})" onmouseout="resetStarsEdit()"></i>
+                                                    @endfor
+                                                </div>
+                                                <input type="hidden" name="rating" id="ratingInputEdit"
+                                                    value="{{ old('rating', $userReview->rating) }}">
+                                            </div>
+                                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                                <label class="form-label"
+                                                    style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Komentar</label>
+                                                <textarea name="comment" class="form-control" rows="3"
+                                                    placeholder="Ceritakan pengalamanmu di kafe ini..."
+                                                    style="border-radius: 14px; border: 1.5px solid rgba(74, 52, 42, 0.1);">{{ old('comment', $userReview->comment) }}</textarea>
+                                            </div>
+                                            <div class="form-group" style="margin-bottom: 1.25rem;">
+                                                <label class="form-label"
+                                                    style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Unggah
+                                                    Foto <span style="font-weight: 400; color: var(--gray-400);">(opsional, maks
+                                                        5)</span></label>
+                                                <div style="border: 1.5px dashed rgba(74, 52, 42, 0.2); border-radius: 12px; padding: 1.25rem; text-align: center; transition: all 0.2s;"
+                                                    onmouseover="this.style.borderColor='var(--primary)'"
+                                                    onmouseout="this.style.borderColor='rgba(74, 52, 42, 0.2)'">
+                                                    <label for="reviewImageEdit"
+                                                        style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
+                                                        <i class="fas fa-camera"></i> Pilih Foto Baru
+                                                    </label>
+                                                    <input type="file" id="reviewImageEdit" name="images[]" accept="image/*"
+                                                        multiple style="display: none;"
+                                                        onchange="handleImageUpload(this, 'previewContainerEdit', 'imageCountEdit')">
+                                                    <div id="previewContainerEdit"
+                                                        style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; justify-content: center;">
+                                                    </div>
+                                                    <span id="imageCountEdit"
+                                                        style="display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--gray-400);">Tidak
+                                                        ada foto dipilih</span>
+                                                </div>
+                                                <p style="font-size: 0.8rem; color: var(--gray-500); margin-top: 0.5rem;">*
+                                                    Upload foto baru akan mengganti foto lama.</p>
+                                            </div>
+                                            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                                                <button type="submit"
+                                                    style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.65rem 1.5rem; border: none; box-shadow: 0 4px 12px rgba(37,23,16,0.18); color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
+                                                    <i class="fas fa-paper-plane"></i> Simpan Perubahan
+                                                </button>
+                                                <button type="button"
+                                                    onclick="document.getElementById('editReviewForm').style.display = 'none'; document.querySelector('#addReviewForm button[onclick*=\'editReviewForm\']').style.display = '';"
+                                                    style="background: var(--white); border: 1.5px solid rgba(74, 52, 42, 0.1); border-radius: 50px; font-weight: 700; padding: 0.65rem 1.25rem; color: var(--coffee-dark); cursor: pointer;">
+                                                    Batal
+                                                </button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                @else
+                                    @if($errors->any())
+                                        <div
+                                            style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
+                                            <i class="fas fa-exclamation-circle"></i>
+                                            @if($errors->has('error')) {{ $errors->first('error') }}
+                                            @else {{ $errors->first() }}
+                                            @endif
+                                        </div>
+                                    @endif
+                                    <form action="{{ route('reviews.store', $cafe) }}" method="POST" enctype="multipart/form-data">
+                                        @csrf
+                                        <div style="margin-bottom: 1.25rem;">
+                                            <label
+                                                style="display: block; margin-bottom: 0.65rem; font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Rating</label>
+                                            <div class="star-rating" id="starRating">
+                                                @for($i = 1; $i <= 5; $i++)
+                                                    <i class="fas fa-star" data-value="{{ $i }}" onclick="setRating({{ $i }})"
+                                                        onmouseover="hoverStar({{ $i }})" onmouseout="resetStars()"></i>
+                                                @endfor
+                                            </div>
+                                            <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating', 0) }}">
+                                            @error('rating')
+                                                <span
+                                                    style="color: var(--danger); font-size: 0.875rem; display: block; margin-top: 0.5rem;">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                                            <label class="form-label"
+                                                style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Komentar</label>
+                                            <textarea name="comment" class="form-control" rows="3"
+                                                placeholder="Ceritakan pengalamanmu di kafe ini..."
+                                                style="border-radius: 14px; border: 1.5px solid rgba(74, 52, 42, 0.1);">{{ old('comment') }}</textarea>
+                                        </div>
+                                        <div class="form-group" style="margin-bottom: 1.25rem;">
+                                            <label class="form-label"
+                                                style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Unggah
+                                                Foto <span style="font-weight: 400; color: var(--gray-400);">(opsional, maks
+                                                    5)</span></label>
+                                            <div style="border: 1.5px dashed rgba(74, 52, 42, 0.2); border-radius: 12px; padding: 1.25rem; text-align: center; transition: all 0.2s;"
+                                                onmouseover="this.style.borderColor='var(--primary)'"
+                                                onmouseout="this.style.borderColor='rgba(74, 52, 42, 0.2)'">
+                                                <label for="reviewImage"
+                                                    style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
+                                                    <i class="fas fa-camera"></i> Pilih Foto
+                                                </label>
+                                                <input type="file" id="reviewImage" name="images[]" accept="image/*" multiple
+                                                    style="display: none;"
+                                                    onchange="handleImageUpload(this, 'previewContainer', 'imageCount')">
+                                                <div id="previewContainer"
+                                                    style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; justify-content: center;">
+                                                </div>
+                                                <span id="imageCount"
+                                                    style="display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--gray-400);">Tidak
+                                                    ada foto dipilih</span>
+                                            </div>
+                                            @error('images.*')
+                                                <span
+                                                    style="color: var(--danger); font-size: 0.875rem; display: block; margin-top: 0.5rem;">{{ $message }}</span>
+                                            @enderror
+                                        </div>
+                                        <button type="submit" class="btn btn-primary"
+                                            style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.65rem 1.5rem; border: none; box-shadow: 0 4px 12px rgba(37,23,16,0.18);">
+                                            <i class="fas fa-paper-plane" style="font-size: 0.85rem; margin-right: 0.25rem;"></i>
+                                            Kirim Review
+                                        </button>
+                                    </form>
+                                @endif
+                            </div>
+                        </div>
+                    @else
+                        <div class="card"
+                            style="margin-bottom: 1.5rem; border-radius: 24px; border: 1px solid rgba(74, 52, 42, 0.08); text-align: center; padding: 2.25rem 1.5rem; background: var(--white);">
+                            <div
+                                style="width: 50px; height: 50px; background: rgba(74, 52, 42, 0.05); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem;">
+                                <i class="fas fa-comment-dots" style="font-size: 1.2rem;"></i>
+                            </div>
+                            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--coffee-dark); margin-bottom: 0.5rem;">
+                                Masuk untuk Menulis Ulasan</h4>
+                            <p
+                                style="color: var(--gray-500); font-size: 0.85rem; margin-bottom: 1.5rem; max-width: 320px; margin-left: auto; margin-right: auto;">
+                                Bagikan pengalaman bersantai Anda di kafe ini bersama komunitas pecinta kopi.</p>
+                            <a href="{{ route('login') }}" class="btn btn-primary"
+                                style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.65rem 1.75rem;">
+                                Masuk Ke Akun
                             </a>
                         </div>
-                        </aside>
-                </div>
-            </div>
+                    @endauth
 
-            @auth
-                {{-- Add Review Form / User's Existing Review --}}
-                <div class="card" id="addReviewForm"
-                    style="margin-bottom: 2.5rem; border-radius: 24px; border: 1px solid rgba(74, 52, 42, 0.08); box-shadow: 0 8px 24px rgba(74, 52, 42, 0.01);">
-                    <div class="card-body" style="padding: 2rem;">
-                        <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--coffee-dark);">
-                            Bagikan Pengalamanmu</h3>
-
-                        @if(session('success'))
-                            <div
-                                style="background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
-                                <i class="fas fa-check-circle"></i> {{ session('success') }}
-                            </div>
-                            <div
-                                style="border: 1px solid rgba(74, 52, 42, 0.08); border-radius: 16px; padding: 1.5rem; background: rgba(74, 52, 42, 0.02);">
-                                <div
-                                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-                                    <span style="font-size: 0.85rem; font-weight: 700; color: var(--primary);">Ulasan Anda</span>
-                                    <span
-                                        style="font-size: 0.8rem; color: var(--gray-400);">{{ \Carbon\Carbon::now()->diffForHumans() }}</span>
+                    {{-- Review cards list --}}
+                    <div>
+                        @php
+                            $displayedReviews = $cafe->reviews->where('status', 'approved');
+                            if (auth()->check()) {
+                                $displayedReviews = $displayedReviews->where('user_id', '!=', auth()->id());
+                            }
+                        @endphp
+                        @forelse($displayedReviews as $review)
+                            <div class="review-card review-item" {!! $loop->index > 2 ? 'style="display: none;"' : '' !!}>
+                                <div class="review-card-header">
+                                    <div class="review-card-user">
+                                        <div class="review-card-avatar">{{ substr($review->user->name, 0, 1) }}</div>
+                                        <div>
+                                            <div class="review-card-name">{{ $review->user->name }}</div>
+                                            <div class="review-card-date">{{ $review->created_at->diffForHumans() }}</div>
+                                        </div>
+                                    </div>
+                                    <div class="review-card-stars">
+                                        @for($i = 1; $i <= 5; $i++)
+                                            <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
+                                        @endfor
+                                    </div>
                                 </div>
-                                <div style="display: flex; gap: 0.25rem; color: var(--warning); margin-bottom: 1rem;">
-                                    @for($i = 1; $i <= 5; $i++)
-                                        @if($i <= $userReview->rating)
-                                            <i class="fas fa-star" style="font-size: 1.25rem;"></i>
-                                        @else
-                                            <i class="far fa-star" style="font-size: 1.25rem;"></i>
-                                        @endif
-                                    @endfor
-                                </div>
-                                @if($userReview->comment)
-                                    <p style="color: var(--gray-600); line-height: 1.6; font-size: 0.9375rem; margin: 0 0 1rem 0;">
-                                        {{ $userReview->comment }}
-                                    </p>
+                                @if($review->comment)
+                                    <p class="review-card-comment">{{ $review->comment }}</p>
                                 @endif
-                                @if($userReview->images->count() > 0)
-                                    <div
-                                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.5rem; margin-top: 0.5rem;">
-                                        @foreach($userReview->images as $img)
-                                            <div
-                                                style="border-radius: 12px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); aspect-ratio: 1/1;">
-                                                <img src="{{ $img->image_url }}" alt="Your review photo"
+
+                                @if($review->images->count() > 0)
+                                    <div class="review-attachments"
+                                        style="margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem;">
+                                        @foreach($review->images as $img)
+                                            <div class="review-attachment-img"
+                                                style="aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); cursor: pointer;"
+                                                onclick="openLightbox('{{ $img->image_url }}')">
+                                                <img src="{{ $img->image_url }}" alt="Review attachment"
                                                     style="width: 100%; height: 100%; object-fit: cover;">
                                             </div>
                                         @endforeach
                                     </div>
                                 @endif
                             </div>
-                            <div style="margin-top: 1.25rem; text-align: right;">
-                                <button
-                                    onclick="document.getElementById('editReviewForm').style.display = 'block'; this.style.display = 'none';"
-                                    style="background: transparent; border: none; color: var(--primary); font-weight: 700; font-size: 0.9rem; cursor: pointer; display: inline-flex; align-items: center; gap: 0.4rem; padding: 0;">
-                                    <i class="fas fa-pencil-alt"></i> Edit Ulasan
-                                </button>
+                        @empty
+                            <div style="text-align: center; padding: 2.5rem 1rem; color: var(--gray-400);">
+                                <i class="fas fa-comment-dots"
+                                    style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.25; color: var(--primary);"></i>
+                                <p style="font-weight: 700; font-size: 0.95rem; color: var(--coffee-dark);">Belum ada ulasan</p>
+                                <p style="font-size: 0.8rem; margin-top: 0.25rem;">Jadilah orang pertama yang menulis ulasan di
+                                    kafe ini!</p>
                             </div>
-                            {{-- Edit Form (hidden by default) --}}
-                            <div id="editReviewForm"
-                                style="display: none; margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid rgba(74, 52, 42, 0.08);">
-                                <p style="font-size: 0.9rem; font-weight: 700; color: var(--coffee-dark); margin-bottom: 1rem;">
-                                    Edit Ulasan Anda</p>
-                                <form action="{{ route('reviews.store', $cafe) }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    <div style="margin-bottom: 1.5rem;">
-                                        <label
-                                            style="display: block; margin-bottom: 0.65rem; font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Rating</label>
-                                        <div class="star-rating" id="starRatingEdit">
-                                            @for($i = 1; $i <= 5; $i++)
-                                                <i class="fas fa-star" data-value="{{ $i }}" onclick="setRatingEdit({{ $i }})"
-                                                    onmouseover="hoverStarEdit({{ $i }})" onmouseout="resetStarsEdit()"></i>
-                                            @endfor
-                                        </div>
-                                        <input type="hidden" name="rating" id="ratingInputEdit"
-                                            value="{{ old('rating', $userReview->rating) }}">
-                                    </div>
-                                    <div class="form-group" style="margin-bottom: 1.5rem;">
-                                        <label class="form-label"
-                                            style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Komentar</label>
-                                        <textarea name="comment" class="form-control" rows="4"
-                                            placeholder="Ceritakan pengalamanmu di kafe ini..."
-                                            style="border-radius: 14px; border: 1.5px solid rgba(74, 52, 42, 0.1);">{{ old('comment', $userReview->comment) }}</textarea>
-                                    </div>
-                                    <div class="form-group" style="margin-bottom: 1.5rem;">
-                                        <label class="form-label"
-                                            style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Unggah
-                                            Foto <span style="font-weight: 400; color: var(--gray-400);">(opsional, maks
-                                                5)</span></label>
-                                        <div style="border: 1.5px dashed rgba(74, 52, 42, 0.2); border-radius: 12px; padding: 1.5rem; text-align: center; transition: all 0.2s;"
-                                            onmouseover="this.style.borderColor='var(--primary)'"
-                                            onmouseout="this.style.borderColor='rgba(74, 52, 42, 0.2)'">
-                                            <label for="reviewImageEdit"
-                                                style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
-                                                <i class="fas fa-camera"></i> Pilih Foto Baru
-                                            </label>
-                                            <input type="file" id="reviewImageEdit" name="images[]" accept="image/*" multiple
-                                                style="display: none;"
-                                                onchange="handleImageUpload(this, 'previewContainerEdit', 'imageCountEdit')">
-                                            <div id="previewContainerEdit"
-                                                style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; justify-content: center;">
-                                            </div>
-                                            <span id="imageCountEdit"
-                                                style="display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--gray-400);">Tidak
-                                                ada foto dipilih</span>
-                                        </div>
-                                        <p style="font-size: 0.8rem; color: var(--gray-500); margin-top: 0.5rem;">* Upload
-                                            foto baru akan mengganti foto lama.</p>
-                                    </div>
-                                    <div style="display: flex; gap: 0.75rem;">
-                                        <button type="submit"
-                                            style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.75rem 2rem; border: none; box-shadow: 0 4px 12px rgba(37,23,16,0.18); color: white; cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem;">
-                                            <i class="fas fa-paper-plane"></i> Simpan Perubahan
-                                        </button>
-                                        <button type="button"
-                                            onclick="document.getElementById('editReviewForm').style.display = 'none'; document.querySelector('#addReviewForm button[onclick*=\'editReviewForm\']').style.display = '';"
-                                            style="background: var(--white); border: 1.5px solid rgba(74, 52, 42, 0.1); border-radius: 50px; font-weight: 700; padding: 0.75rem 1.5rem; color: var(--coffee-dark); cursor: pointer;">
-                                            Batal
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
-                        @else
-                            <h3 style="font-size: 1.15rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--coffee-dark);">
-                                Bagikan Pengalamanmu</h3>
-                            @if($errors->any())
-                                <div
-                                    style="background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.9rem;">
-                                    <i class="fas fa-exclamation-circle"></i>
-                                    @if($errors->has('error')) {{ $errors->first('error') }}
-                                    @else {{ $errors->first() }}
-                                    @endif
-                                </div>
-                            @endif
-                            <form action="{{ route('reviews.store', $cafe) }}" method="POST" enctype="multipart/form-data">
-                                @csrf
-                                <div style="margin-bottom: 1.5rem;">
-                                    <label
-                                        style="display: block; margin-bottom: 0.65rem; font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Rating</label>
-                                    <div class="star-rating" id="starRating">
-                                        @for($i = 1; $i <= 5; $i++)
-                                            <i class="fas fa-star" data-value="{{ $i }}" onclick="setRating({{ $i }})"
-                                                onmouseover="hoverStar({{ $i }})" onmouseout="resetStars()"></i>
-                                        @endfor
-                                    </div>
-                                    <input type="hidden" name="rating" id="ratingInput" value="{{ old('rating', 0) }}">
-                                    @error('rating')
-                                        <span
-                                            style="color: var(--danger); font-size: 0.875rem; display: block; margin-top: 0.5rem;">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                                <div class="form-group" style="margin-bottom: 1.5rem;">
-                                    <label class="form-label"
-                                        style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Komentar</label>
-                                    <textarea name="comment" class="form-control" rows="4"
-                                        placeholder="Ceritakan pengalamanmu di kafe ini..."
-                                        style="border-radius: 14px; border: 1.5px solid rgba(74, 52, 42, 0.1);">{{ old('comment') }}</textarea>
-                                </div>
-                                <div class="form-group" style="margin-bottom: 1.5rem;">
-                                    <label class="form-label"
-                                        style="font-weight: 700; color: var(--coffee-dark); font-size: 0.9rem;">Unggah Foto
-                                        <span style="font-weight: 400; color: var(--gray-400);">(opsional, maks
-                                            5)</span></label>
-                                    <div style="border: 1.5px dashed rgba(74, 52, 42, 0.2); border-radius: 12px; padding: 1.5rem; text-align: center; transition: all 0.2s;"
-                                        onmouseover="this.style.borderColor='var(--primary)'"
-                                        onmouseout="this.style.borderColor='rgba(74, 52, 42, 0.2)'">
-                                        <label for="reviewImage"
-                                            style="cursor: pointer; display: inline-flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; color: var(--gray-600);">
-                                            <i class="fas fa-camera"></i> Pilih Foto
-                                        </label>
-                                        <input type="file" id="reviewImage" name="images[]" accept="image/*" multiple
-                                            style="display: none;"
-                                            onchange="handleImageUpload(this, 'previewContainer', 'imageCount')">
-                                        <div id="previewContainer"
-                                            style="display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1rem; justify-content: center;">
-                                        </div>
-                                        <span id="imageCount"
-                                            style="display: block; margin-top: 0.5rem; font-size: 0.8rem; color: var(--gray-400);">Tidak
-                                            ada foto dipilih</span>
-                                    </div>
-                                    @error('images.*')
-                                        <span
-                                            style="color: var(--danger); font-size: 0.875rem; display: block; margin-top: 0.5rem;">{{ $message }}</span>
-                                    @enderror
-                                </div>
-                                <button type="submit" class="btn btn-primary"
-                                    style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.75rem 2rem; border: none; box-shadow: 0 4px 12px rgba(37,23,16,0.18);">
-                                    <i class="fas fa-paper-plane" style="font-size: 0.85rem; margin-right: 0.25rem;"></i>
-                                    Kirim Review
-                                </button>
-                            </form>
-                        @endif
+                        @endforelse
                     </div>
-                </div>
-            @else
-                <div class="card"
-                    style="margin-bottom: 2.5rem; border-radius: 24px; border: 1px solid rgba(74, 52, 42, 0.08); text-align: center; padding: 3rem 2rem; background: var(--white);">
-                    <div
-                        style="width: 56px; height: 56px; background: rgba(74, 52, 42, 0.05); color: var(--primary); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1.25rem;">
-                        <i class="fas fa-comment-dots" style="font-size: 1.35rem;"></i>
-                    </div>
-                    <h4 style="font-size: 1.15rem; font-weight: 800; color: var(--coffee-dark); margin-bottom: 0.5rem;">
-                        Masuk untuk Menulis Ulasan</h4>
-                    <p
-                        style="color: var(--gray-500); font-size: 0.9rem; margin-bottom: 1.75rem; max-width: 320px; margin-left: auto; margin-right: auto;">
-                        Bagikan pengalaman bersantai Anda di kafe ini bersama komunitas pecinta kopi.</p>
-                    <a href="{{ route('login') }}" class="btn btn-primary"
-                        style="background: var(--coffee-dark); border-radius: 50px; font-weight:700; padding: 0.75rem 2.25rem;">
-                        Masuk Ke Akun
-                    </a>
-                </div>
-            @endauth
 
-            {{-- Review cards list --}}
-            <div>
-                @php
-                    $displayedReviews = $cafe->reviews->where('status', 'approved');
-                    if (auth()->check()) {
-                        $displayedReviews = $displayedReviews->where('user_id', '!=', auth()->id());
-                    }
-                @endphp
-                @forelse($displayedReviews as $review)
-                    <div class="review-card review-item" {!! $loop->index > 2 ? 'style="display: none;"' : '' !!}>
-                        <div class="review-card-header">
-                            <div class="review-card-user">
-                                <div class="review-card-avatar">{{ substr($review->user->name, 0, 1) }}</div>
-                                <div>
-                                    <div class="review-card-name">{{ $review->user->name }}</div>
-                                    <div class="review-card-date">{{ $review->created_at->diffForHumans() }}</div>
-                                </div>
-                            </div>
-                            <div class="review-card-stars">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <i class="{{ $i <= $review->rating ? 'fas' : 'far' }} fa-star"></i>
-                                @endfor
+                    @if($displayedReviews->count() > 3)
+                        <button id="showAllReviewsBtn" onclick="showAllReviews()" class="btn btn-secondary"
+                            style="width: 100%; border-radius: 50px; font-weight:700; padding: 0.75rem; border: 1.5px solid rgba(74, 52, 42, 0.1); color: var(--coffee-dark); margin-top: 1rem; background: var(--white);">
+                            Tampilkan Semua Review
+                        </button>
+                    @endif
+                </div>
+            </div>
+
+            <!-- Right: Side columns (Rekomendasi Menu) -->
+            <aside class="sidebar-wrapper">
+                <div class="detail-section" style="margin-bottom: 0;">
+                    <div class="review-header-block" style="margin-bottom: 1.25rem;">
+                        <h3 class="detail-section-title" style="margin-bottom: 0;">Rekomendasi Menu</h3>
+                    </div>
+
+                    <div class="recommend-card" style="position: relative;">
+                        <h3 class="rec-drink-name">Kopi {{ explode(' ', $cafe->name)[0] }} Signature</h3>
+                        <p class="rec-drink-desc">Kopi susu gula aren racikan barista lokal dengan aroma kayu manis pilihan
+                            yang nikmat.</p>
+
+                        <div class="rec-price-section">
+                            <span class="rec-price-label">Harga Rata-rata</span>
+                            <span class="rec-price-value">Rp 35.000</span>
+                        </div>
+
+                        <button class="rec-menu-btn" onclick="openMenuModal()">Cek Menu</button>
+
+                        <div class="rec-info-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Jam Operasional</strong><br>
+                                <span style="opacity: 0.85;">{{ $cafe->opening_hours_display }}</span>
                             </div>
                         </div>
-                        @if($review->comment)
-                            <p class="review-card-comment">{{ $review->comment }}</p>
-                        @endif
 
-                        @if($review->images->count() > 0)
-                            <div class="review-attachments"
-                                style="margin-top: 1rem; display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 0.5rem;">
-                                @foreach($review->images as $img)
-                                    <div class="review-attachment-img"
-                                        style="aspect-ratio: 1/1; border-radius: 12px; overflow: hidden; border: 1px solid rgba(74, 52, 42, 0.08); cursor: pointer;"
-                                        onclick="openLightbox('{{ $img->image_url }}')">
-                                        <img src="{{ $img->image_url }}" alt="Review attachment"
-                                            style="width: 100%; height: 100%; object-fit: cover;">
-                                    </div>
-                                @endforeach
+                        <div class="rec-info-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <strong>Hubungi Kami</strong><br>
+                                <span style="opacity: 0.85;">{{ $cafe->phone ?? '+62 812-3456-7890' }}</span>
                             </div>
-                        @endif
+                        </div>
                     </div>
-                @empty
-                    <div style="text-align: center; padding: 4rem; color: var(--gray-400);">
-                        <i class="fas fa-comment-dots"
-                            style="font-size: 3.5rem; margin-bottom: 1.25rem; opacity: 0.25; color: var(--primary);"></i>
-                        <p style="font-weight: 700; font-size: 1.05rem; color: var(--coffee-dark);">Belum ada ulasan</p>
-                        <p style="font-size: 0.875rem; margin-top: 0.25rem;">Jadilah orang pertama yang menulis ulasan
-                            di kafe ini!</p>
-                    </div>
-                @endforelse
-            </div>
-
-            @if($displayedReviews->count() > 3)
-                <button id="showAllReviewsBtn" onclick="showAllReviews()" class="btn btn-secondary"
-                    style="width: 100%; border-radius: 50px; font-weight:700; padding: 0.85rem; border: 1.5px solid rgba(74, 52, 42, 0.1); color: var(--coffee-dark); margin-top: 1rem; background: var(--white);">
-                    Tampilkan Semua Review
-                </button>
-            @endif
-        </div>
-    </div>
-
-    <!-- Right: Side columns (Recomendations & Map info) -->
-    <aside class="sidebar-wrapper">
-        <!-- Recommendation card (brown themed) -->
-        <div class="recommend-card">
-            <span class="rec-title-card">Rekomendasi Menu</span>
-            <h3 class="rec-drink-name">Kopi {{ explode(' ', $cafe->name)[0] }} Signature</h3>
-            <p class="rec-drink-desc">Kopi susu gula aren racikan barista lokal dengan aroma kayu manis pilihan yang
-                nikmat.</p>
-
-            <div class="rec-price-section">
-                <span class="rec-price-label">Harga Rata-rata</span>
-                <span class="rec-price-value">Rp 35.000</span>
-            </div>
-
-            <button class="rec-menu-btn" onclick="openMenuModal()">Cek Menu</button>
-
-            <div class="rec-info-item">
-                <i class="fas fa-clock"></i>
-                <div>
-                    <strong>Jam Operasional</strong><br>
-                    <span style="opacity: 0.85;">{{ $cafe->opening_hours ?? 'Buka: 08:00 - 22:00 WIB' }}</span>
                 </div>
-            </div>
-
-            <div class="rec-info-item">
-                <i class="fas fa-phone"></i>
-                <div>
-                    <strong>Hubungi Kami</strong><br>
-                    <span style="opacity: 0.85;">{{ $cafe->phone ?? '+62 812-3456-7890' }}</span>
-                </div>
-            </div>
+            </aside>
         </div>
-
-        <!-- Map Card -->
-        <div class="map-card">
-            <h3 class="map-title">Lokasi</h3>
-            @if($cafe->maps_embed_url)
-                <iframe src="{{ $cafe->maps_embed_url }}" width="100%" height="280" style="border:0; border-radius: 12px;"
-                    allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
-                </iframe>
-            @else
-                <div id="map"
-                    style="display: flex; align-items: center; justify-content: center; background: var(--bg-cream); color: var(--text-light); font-size: 0.875rem;">
-                    Peta belum diatur
-                </div>
-            @endif
-            <p class="map-address">{{ $cafe->address }}, {{ $cafe->city }}</p>
-            <a href="{{ $cafe->maps_url ?: 'https://www.google.com/maps/search/?api=1&query=' . urlencode($cafe->name . ' ' . $cafe->address) }}"
-                target="_blank" class="directions-link">
-                Petunjuk Arah <i class="fas fa-arrow-right" style="font-size: 0.8rem;"></i>
-            </a>
-        </div>
-    </aside>
-    </div>
     </div>
 
     {{-- Elegant Menu Modal --}}
@@ -1394,19 +1452,6 @@
                             @forelse($item->images as $img)
                                 <div class="slide">
                                     <img src="{{ $img->image_url }}" alt="{{ $item->name }}">
-                                    <div class="menu-carousel-slide-overlay">
-                                        <h4 class="menu-carousel-slide-name">
-                                            {{ $item->name }}
-                                            @if(!$item->is_available)
-                                                <span class="menu-carousel-unavailable">Habis</span>
-                                            @endif
-                                        </h4>
-                                        <div class="menu-carousel-slide-price">Rp {{ number_format($item->price, 0, ',', '.') }}
-                                        </div>
-                                        @if($loop->first && $item->description)
-                                            <p class="menu-carousel-slide-desc">{{ Str::limit($item->description, 100) }}</p>
-                                        @endif
-                                    </div>
                                 </div>
                             @empty
                                 <div class="slide">
@@ -1631,12 +1676,12 @@
                     const wrap = document.createElement('div');
                     wrap.style.cssText = 'position: relative; width: 90px; height: 90px; border-radius: 10px; overflow: hidden; border: 1.5px solid rgba(74,52,42,0.1);';
                     wrap.innerHTML = `
-                                        <img src="${e.target.result}" alt="Preview ${idx + 1}" style="width: 100%; height: 100%; object-fit: cover;">
-                                        <button type="button" data-idx="${idx}" data-container="${containerId}" class="remove-preview-btn"
-                                            style="position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.65); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1;">
-                                            <i class="fas fa-times"></i>
-                                        </button>
-                                    `;
+                                                                <img src="${e.target.result}" alt="Preview ${idx + 1}" style="width: 100%; height: 100%; object-fit: cover;">
+                                                                <button type="button" data-idx="${idx}" data-container="${containerId}" class="remove-preview-btn"
+                                                                    style="position: absolute; top: 4px; right: 4px; width: 22px; height: 22px; border-radius: 50%; background: rgba(0,0,0,0.65); color: white; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 0.7rem; line-height: 1;">
+                                                                    <i class="fas fa-times"></i>
+                                                                </button>
+                                                            `;
                     container.appendChild(wrap);
                 };
                 reader.readAsDataURL(file);

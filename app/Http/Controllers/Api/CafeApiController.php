@@ -339,6 +339,7 @@ class CafeApiController extends Controller
             'review_count' => $cafe->review_count,
             'price_range' => $cafe->formatted_price_range,
             'opening_hours' => $cafe->opening_hours,
+            'is_24_hours' => (bool)$cafe->is_24_hours,
             'vibe' => $cafe->vibe,
             'facilities' => $cafe->facilities->map(function ($f) {
                 return [

@@ -15,6 +15,10 @@
     gap: 2.5rem;
 }
 
+.explore-main {
+    min-width: 0;
+}
+
 @media (max-width: 992px) {
     .explore-layout {
         grid-template-columns: 1fr;
@@ -35,24 +39,38 @@
     height: fit-content;
     max-height: calc(100vh - 130px);
     overflow-y: auto;
+    overflow-x: hidden;
     box-shadow: 0 10px 30px rgba(74, 52, 42, 0.03);
     position: sticky;
     top: 110px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(74, 52, 42, 0.15) transparent;
+    scrollbar-color: rgba(74, 52, 42, 0.45) transparent;
 }
 
 .filter-sidebar::-webkit-scrollbar {
-    width: 6px;
-}
-
-.filter-sidebar::-webkit-scrollbar-track {
+    width: 10px;
     background: transparent;
 }
 
+.filter-sidebar::-webkit-scrollbar-track {
+    background: rgba(74, 52, 42, 0.04);
+    border-radius: 9999px;
+    margin: 0.5rem 0;
+}
+
 .filter-sidebar::-webkit-scrollbar-thumb {
-    background-color: rgba(74, 52, 42, 0.15);
-    border-radius: 10px;
+    background: linear-gradient(180deg, rgba(74, 52, 42, 0.55) 0%, rgba(74, 52, 42, 0.35) 100%);
+    border-radius: 9999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+    min-height: 40px;
+    transition: background 0.25s ease;
+}
+
+.filter-sidebar::-webkit-scrollbar-thumb:hover {
+    background: linear-gradient(180deg, rgba(74, 52, 42, 0.75) 0%, rgba(74, 52, 42, 0.5) 100%);
+    background-clip: padding-box;
+    border: 2px solid transparent;
 }
 
 .filter-header {
@@ -540,6 +558,9 @@
     align-items: center;
     box-shadow: 0 4px 15px rgba(0,0,0,0.02);
     transition: all 0.3s;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
 }
 
 .rec-item-card:hover {
@@ -555,37 +576,30 @@
 
 .categories-scroll {
     display: flex;
-    gap: 0.75rem;
-    overflow-x: auto;
+    flex-wrap: nowrap;
+    gap: 0.5rem;
     padding: 0.25rem 0.25rem 0.75rem;
-    scrollbar-width: thin;
-}
-
-.categories-scroll::-webkit-scrollbar {
-    height: 4px;
-}
-
-.categories-scroll::-webkit-scrollbar-thumb {
-    background: rgba(74, 52, 42, 0.2);
-    border-radius: 9999px;
 }
 
 .category-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.65rem 1.35rem;
+    justify-content: center;
+    gap: 0.45rem;
+    padding: 0.6rem 0.9rem;
     background: var(--white);
     border: 1.5px solid rgba(74, 52, 42, 0.08);
     border-radius: 9999px;
     font-weight: 700;
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     color: var(--coffee-dark);
     white-space: nowrap;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(74, 52, 42, 0.02);
     text-decoration: none;
+    flex: 1 1 0;
+    min-width: 0;
 }
 
 .category-pill:hover {
@@ -685,14 +699,14 @@
         </div>
         <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
             @foreach($recommendedCafes as $recCafe)
-            <div class="rec-item-card">
+            <a href="{{ route('cafes.show', $recCafe) }}" class="rec-item-card">
                 <div style="width: 85px; height: 70px; border-radius: 14px; overflow: hidden; background: var(--gray-100); flex-shrink: 0;">
                     <img src="{{ $recCafe->image ?? 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=200' }}" style="width:100%; height:100%; object-fit:cover;">
                 </div>
                 <div style="flex:1; min-width:0;">
                     <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom: 0.15rem;">
                         <h4 style="font-size: 1rem; font-weight:800; color:var(--coffee-dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-right: 0.5rem; letter-spacing: -0.01em;">
-                            <a href="{{ route('cafes.show', $recCafe) }}" style="color:inherit;">{{ $recCafe->name }}</a>
+                            {{ $recCafe->name }}
                         </h4>
                         <span style="font-size: 0.6875rem; font-weight:800; background:#E6FDF4; color:#047857; padding: 0.15rem 0.45rem; border-radius: 5px; flex-shrink:0;">
                             {{ $recCafe->score_relevance ?? 85 }}%
@@ -706,7 +720,7 @@
                         <strong style="color:var(--coffee-dark); font-weight: 700;">{{ number_format($recCafe->average_rating, 1) }}</strong>
                     </div>
                 </div>
-            </div>
+            </a>
             @endforeach
         </div>
     </div>
@@ -761,12 +775,6 @@
                 <div class="filter-section">
                     <h4 class="filter-section-title">Jam Operasional</h4>
                     <div class="facility-checkbox-list">
-                        <label class="facility-checkbox">
-                            <input type="checkbox" name="operational_hours[]" value="open_now" 
-                                   {{ is_array(request('operational_hours')) && in_array('open_now', request('operational_hours')) ? 'checked' : '' }}
-                                   onchange="submitFilterForm()">
-                            Buka Sekarang
-                        </label>
                         <label class="facility-checkbox">
                             <input type="checkbox" name="operational_hours[]" value="open_24" 
                                    {{ is_array(request('operational_hours')) && in_array('open_24', request('operational_hours')) ? 'checked' : '' }}
@@ -838,7 +846,7 @@
         </aside>
 
         {{-- Right: Content --}}
-        <main>
+        <main class="explore-main">
             <div class="explore-header">
                 <h2 class="results-count">
                     @php
@@ -854,6 +862,36 @@
                     <option value="price_low" {{ request('sort') === 'price_low' ? 'selected' : '' }}>Urutkan: Harga Termurah</option>
                     <option value="price_high" {{ request('sort') === 'price_high' ? 'selected' : '' }}>Urutkan: Harga Termahal</option>
                 </select>
+            </div>
+
+            {{-- Category Quick Filter Pills --}}
+            <div class="categories-wrapper">
+                <div class="categories-scroll">
+                    <a href="{{ route('cafes.index') }}"
+                        class="category-pill {{ !request('facilities') && !request('vibes') ? 'active' : '' }}">
+                        <i class="fas fa-th"></i> Semua
+                    </a>
+                    <a href="{{ route('cafes.index', ['vibes' => ['Work-friendly']]) }}"
+                        class="category-pill {{ is_array(request('vibes')) && in_array('Work-friendly', request('vibes')) ? 'active' : '' }}">
+                        <i class="fas fa-laptop"></i> Work-Friendly
+                    </a>
+                    <a href="{{ route('cafes.index', ['facilities' => [8]]) }}"
+                        class="category-pill {{ is_array(request('facilities')) && in_array(8, request('facilities')) ? 'active' : '' }}">
+                        <i class="fas fa-users"></i> Meeting Space
+                    </a>
+                    <a href="{{ route('cafes.index', ['vibes' => ['Aesthetic']]) }}"
+                        class="category-pill {{ is_array(request('vibes')) && in_array('Aesthetic', request('vibes')) ? 'active' : '' }}">
+                        <i class="fas fa-camera"></i> Instagrammable
+                    </a>
+                    <a href="{{ route('cafes.index', ['facilities' => [3]]) }}"
+                        class="category-pill {{ is_array(request('facilities')) && in_array(3, request('facilities')) ? 'active' : '' }}">
+                        <i class="fas fa-sun"></i> Outdoor
+                    </a>
+                    <a href="{{ route('cafes.index', ['facilities' => [9]]) }}"
+                        class="category-pill {{ is_array(request('facilities')) && in_array(9, request('facilities')) ? 'active' : '' }}">
+                        <i class="fas fa-paw"></i> Pet Friendly
+                    </a>
+                </div>
             </div>
 
             <div class="explore-grid">

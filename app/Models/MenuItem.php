@@ -15,11 +15,13 @@ class MenuItem extends Model
         'price',
         'category',
         'is_available',
+        'sort_order',
     ];
 
     protected $casts = [
         'is_available' => 'boolean',
         'price' => 'integer',
+        'sort_order' => 'integer',
     ];
 
     public function cafe(): BelongsTo
@@ -30,6 +32,11 @@ class MenuItem extends Model
     public function images(): HasMany
     {
         return $this->hasMany(MenuItemImage::class)->orderBy('sort_order')->orderBy('id');
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('sort_order')->orderBy('id');
     }
 
     public function getFormattedPriceAttribute(): string

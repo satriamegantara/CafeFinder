@@ -40,14 +40,24 @@ class CafeGalleryController extends Controller
 
     public function updateOrder(Request $request, Cafe $cafe)
     {
-        $request->validate([
-            'order' => 'required|array',
-            'order.*' => 'required|integer|exists:cafe_galleries,id',
-        ]);
+        // Accept JSON body (Content-Type: application/json)
+        $payload = json_decode($request->getContent(), true);
+        $order = $payload['order'] ?? [];
 
-        $order = $request->input('order');
+        if (empty($order)) {
+            return response()->json(['error' => 'Empty order'], 400);
+        }
+
+        \Log::info("[Gallery updateOrder] cafe={$cafe->id} order=" . json_encode($order));
+
+        // Validate IDs exist and belong to this cafe
+        $validIds = CafeGallery::where('cafe_id', $cafe->id)->pluck('id')->toArray();
         foreach ($order as $index => $galleryId) {
-            CafeGallery::where('id', $galleryId)->update(['sort_order' => $index + 1]);
+            if (!in_array((int)$galleryId, $validIds)) {
+                \Log::warning("[Gallery updateOrder] Invalid ID {$galleryId}");
+                continue;
+            }
+            CafeGallery::where('id', (int)$galleryId)->update(['sort_order' => $index + 1]);
         }
 
         return response()->json(['success' => true]);

@@ -23,13 +23,37 @@ class Cafe extends Model
         'price_range',
         'vibe',
         'opening_hours',
+        'is_24_hours',
+        'opening_time',
+        'closing_time',
         'image',
         'status',
     ];
 
     protected $casts = [
         'average_rating' => 'decimal:2',
+        'is_24_hours' => 'boolean',
+        'opening_time' => 'string',
+        'closing_time' => 'string',
     ];
+
+    /**
+     * Get formatted opening hours display text.
+     * Returns "24 Jam" if is_24_hours is true.
+     * Otherwise returns "HH:MM - HH:MM".
+     */
+    public function getOpeningHoursDisplayAttribute(): string
+    {
+        if ($this->is_24_hours) {
+            return '24 Jam';
+        }
+
+        if ($this->opening_time && $this->closing_time) {
+            return substr($this->opening_time, 0, 5) . ' - ' . substr($this->closing_time, 0, 5);
+        }
+
+        return $this->opening_hours ?? 'Tidak diketahui';
+    }
 
     public function reviews(): HasMany
     {
@@ -38,7 +62,7 @@ class Cafe extends Model
 
     public function menuItems(): HasMany
     {
-        return $this->hasMany(MenuItem::class)->orderBy('category')->orderBy('name');
+        return $this->hasMany(MenuItem::class)->ordered();
     }
 
     public function galleries(): HasMany

@@ -49,6 +49,10 @@
     gap: 1.5rem;
 }
 
+.resp-form-grid > .resp-col-span-2 {
+    grid-column: span 2;
+}
+
 @media (max-width: 768px) {
     .resp-form-grid {
         grid-template-columns: 1fr;

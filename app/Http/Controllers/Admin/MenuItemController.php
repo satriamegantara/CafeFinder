@@ -18,10 +18,12 @@ class MenuItemController extends Controller
             'images.*' => 'image',
         ]);
 
+        $maxSort = $cafe->menuItems()->max('sort_order') ?? 0;
         $count = $cafe->menuItems()->count();
 
         foreach ($request->file('images') as $i => $image) {
             $count++;
+            $maxSort++;
             $menuItem = MenuItem::create([
                 'cafe_id'      => $cafe->id,
                 'name'         => 'Menu #' . $count,
@@ -29,6 +31,7 @@ class MenuItemController extends Controller
                 'price'        => 0,
                 'category'     => 'Minuman',
                 'is_available' => true,
+                'sort_order'   => $maxSort,
             ]);
 
             $menuItem->images()->create([
@@ -47,9 +50,21 @@ class MenuItemController extends Controller
         }
 
         $validated = $request->validate([
-            'images' => 'nullable|array',
-            'images.*' => 'image',
+            'name'          => 'nullable|string|max:255',
+            'description'   => 'nullable|string',
+            'price'         => 'nullable|integer|min:0',
+            'category'      => 'nullable|in:Minuman,Makanan,Snack,Dessert',
+            'is_available'  => 'nullable|boolean',
+            'images'        => 'nullable|array',
+            'images.*'      => 'image',
         ]);
+
+        if (isset($validated['name'])) $menuItem->name = $validated['name'];
+        if (isset($validated['description'])) $menuItem->description = $validated['description'];
+        if (isset($validated['price'])) $menuItem->price = $validated['price'];
+        if (isset($validated['category'])) $menuItem->category = $validated['category'];
+        if (isset($validated['is_available'])) $menuItem->is_available = (bool) $validated['is_available'];
+        $menuItem->save();
 
         if ($request->hasFile('images')) {
             foreach ($request->file('images') as $image) {
@@ -91,5 +106,45 @@ class MenuItemController extends Controller
         }
         $menuItem->delete();
         return back()->with('menu_success', 'Menu berhasil dihapus!');
+    }
+
+    public function reorder(Request $request, Cafe $cafe)
+    {
+        $payload = json_decode($request->getContent(), true);
+        $order = $payload['order'] ?? [];
+
+        if (empty($order)) {
+            return response()->json(['error' => 'Empty order'], 400);
+        }
+
+        \Log::info("[Menu reorder] cafe={$cafe->id} order=" . json_encode($order));
+
+        foreach ($order as $index => $menuId) {
+            MenuItem::where('id', (int)$menuId)->where('cafe_id', $cafe->id)->update(['sort_order' => $index + 1]);
+        }
+
+        return response()->json(['success' => true]);
+    }
+
+    public function reorderImages(Request $request, Cafe $cafe, MenuItem $menuItem)
+    {
+        if ($menuItem->cafe_id !== $cafe->id) {
+            abort(404, 'Menu tidak ditemukan pada kafe ini.');
+        }
+
+        $payload = json_decode($request->getContent(), true);
+        $order = $payload['order'] ?? [];
+
+        if (empty($order)) {
+            return response()->json(['error' => 'Empty order'], 400);
+        }
+
+        \Log::info("[MenuImages reorder] cafe={$cafe->id} menu={$menuItem->id} order=" . json_encode($order));
+
+        foreach ($order as $index => $imageId) {
+            MenuItemImage::where('id', (int)$imageId)->where('menu_item_id', $menuItem->id)->update(['sort_order' => $index + 1]);
+        }
+
+        return response()->json(['success' => true]);
     }
 }
