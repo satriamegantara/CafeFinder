@@ -27,11 +27,30 @@
         border-color: var(--primary);
         box-shadow: 0 0 0 4px rgba(74, 52, 42, 0.08);
     }
+    @media (max-width: 640px) {
+        .report-filter-area {
+            flex-direction: column !important;
+            align-items: stretch !important;
+            gap: 1rem !important;
+        }
+        .page-actions {
+            display: flex;
+            gap: 0.5rem;
+            width: 100%;
+        }
+        .page-actions button {
+            flex: 1;
+        }
+    }
+
     .stats-grid-6 {
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
         gap: 1rem;
         margin-bottom: 2rem;
+    }
+    @media(min-width: 768px) {
+        .stats-grid-6 { grid-template-columns: repeat(3, 1fr); }
     }
     @media(min-width: 1200px) {
         .stats-grid-6 { grid-template-columns: repeat(6, 1fr); }

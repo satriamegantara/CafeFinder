@@ -71,7 +71,7 @@
             color: inherit;
         }
 
-        /* Sidebar */
+        /* Sidebar Responsiveness */
         .sidebar {
             width: var(--sidebar-width);
             background: var(--white);
@@ -81,8 +81,18 @@
             top: 0;
             display: flex;
             flex-direction: column;
-            z-index: 50;
+            z-index: 1000;
             border-right: 1px solid var(--gray-200);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @media (max-width: 1024px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
         }
 
         .sidebar-brand {
@@ -222,21 +232,97 @@
             color: var(--danger);
         }
 
-        /* Main Content */
+        /* Main Content Responsiveness */
         .main-content {
             flex: 1;
             margin-left: var(--sidebar-width);
             padding: 2rem;
             min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                margin-left: 0;
+                padding: 1.5rem;
+                padding-top: 5rem;
+            }
+        }
+
+        .mobile-header {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 64px;
+            background: var(--white);
+            border-bottom: 1px solid var(--gray-200);
+            padding: 0 1.25rem;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 900;
+        }
+
+        @media (max-width: 1024px) {
+            .mobile-header {
+                display: flex;
+            }
+        }
+
+        .hamburger {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--primary);
+            cursor: pointer;
+            border-radius: 8px;
+            background: var(--gray-50);
+        }
+
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(45, 31, 24, 0.4);
+            backdrop-filter: blur(4px);
+            z-index: 950;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
         }
 
         .page-header {
             margin-bottom: 2rem;
         }
 
+        @media (max-width: 640px) {
+            .top-bar {
+                flex-direction: column;
+                align-items: flex-start !important;
+                gap: 1.5rem !important;
+            }
+            .page-actions {
+                width: 100%;
+            }
+        }
+
         .page-title {
             font-size: 1.75rem;
             margin-bottom: 0.375rem;
+        }
+
+        @media (max-width: 640px) {
+            .page-title {
+                font-size: 1.5rem;
+            }
         }
 
         .page-description {
@@ -337,12 +423,24 @@
             padding: 1.5rem;
         }
 
-        /* Stats Grid */
+        /* Stats Grid Responsiveness */
         .stats-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
             gap: 1.25rem;
             margin-bottom: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
         .stat-card {
@@ -548,13 +646,29 @@
         .table tbody tr {
             transition: background 0.2s;
         }
-
         .table tbody tr:hover {
             background: var(--gray-50);
         }
 
         .table tbody tr:last-child td {
             border-bottom: none;
+        }
+
+        /* Tables Responsiveness Overlay */
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-bottom: 1rem;
+            border-radius: 14px;
+            background: var(--white);
+        }
+
+        /* Final UI Tweak for mobile buttons */
+        @media (max-width: 640px) {
+            .btn { width: 100%; margin-bottom: 0.5rem; }
+            .btn-sm { width: auto; margin-bottom: 0; }
+            .actions { flex-direction: column; width: 100%; }
         }
 
         /* Pagination */
@@ -693,7 +807,20 @@
 </head>
 
 <body>
-    <aside class="sidebar">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <header class="mobile-header">
+        <div class="hamburger" id="hamburgerBtn">
+            <i class="fas fa-bars"></i>
+        </div>
+        <div style="font-weight: 800; color: var(--primary); font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+            <img src="{{ asset('icon.png') }}" alt="Logo" style="height: 24px;">
+            <span>CafeFinder</span>
+        </div>
+        <div style="width: 40px;"></div> {{-- Spacer --}}
+    </header>
+
+    <aside class="sidebar" id="mainSidebar">
         <div class="sidebar-brand">
             <div class="sidebar-brand-icon">
                 <img src="{{ asset('icon.png') }}" alt="CafeFinder"
@@ -794,6 +921,26 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
+            // Sidebar Toggle Logic (Mobile)
+            const hamburger = document.getElementById('hamburgerBtn');
+            const sidebar = document.getElementById('mainSidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (hamburger && sidebar && overlay) {
+                hamburger.addEventListener('click', function() {
+                    sidebar.classList.toggle('show');
+                    overlay.classList.toggle('show');
+                    document.body.style.overflow = sidebar.classList.contains('show') ? 'hidden' : '';
+                });
+
+                overlay.addEventListener('click', function() {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                    document.body.style.overflow = '';
+                });
+            }
+
+            // Alert Auto-Hide
             document.querySelectorAll('.alert').forEach(function (alert) {
                 setTimeout(function () {
                     alert.style.opacity = '0';

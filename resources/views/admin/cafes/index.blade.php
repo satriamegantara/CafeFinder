@@ -219,18 +219,19 @@
             </div>
         </form>
 
-        <table class="table">
-            <thead>
-                <tr>
-                    <th>Gambar</th>
-                    <th>Nama</th>
-                    <th>Kota</th>
-                    <th>Harga</th>
-                    <th>Rating</th>
-                    <th>Status</th>
-                    <th>Aksi</th>
-                </tr>
-            </thead>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Gambar</th>
+                        <th>Nama</th>
+                        <th>Kota</th>
+                        <th>Harga</th>
+                        <th>Rating</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
             <tbody>
                 @forelse($cafes as $cafe)
                 <tr>
@@ -315,6 +316,7 @@
                 @endforelse
             </tbody>
         </table>
+    </div>
 
         {{ $cafes->links('vendor.pagination.custom') }}
     </div>
