@@ -11,6 +11,16 @@
     gap: 2rem;
 }
 
+@media (max-width: 900px) {
+    .user-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .user-card {
+        padding: 1.5rem;
+    }
+}
+
 .user-card {
     background: var(--white);
     border-radius: 24px;

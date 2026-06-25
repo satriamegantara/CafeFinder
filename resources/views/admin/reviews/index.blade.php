@@ -26,7 +26,7 @@
         </form>
 
         <div class="table-responsive">
-            <table class="table">
+            <table class="table resp-table">
                 <thead>
                     <tr>
                         <th>Kafe</th>
@@ -40,7 +40,7 @@
                 <tbody>
                     @forelse($reviews as $review)
                     <tr>
-                        <td>
+                        <td data-label="Kafe">
                             @if($review->cafe)
                                 <a href="{{ route('admin.cafes.show', $review->cafe) }}" style="color: var(--primary); font-weight: 500;">
                                     {{ $review->cafe->name }}
@@ -49,26 +49,26 @@
                                 <span style="color: var(--gray-400);">Kafe dihapus</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="User">
                             @if($review->user)
                                 {{ $review->user->name }}
                             @else
                                 <span style="color: var(--gray-400);">User dihapus</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Rating">
                             <div style="display: flex; gap: 0.25rem;">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="fas fa-star" style="font-size: 0.625rem; color: {{ $i <= $review->rating ? '#F59E0B' : '#E5E7EB' }};"></i>
                                 @endfor
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Comment">
                             <div style="max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;" title="{{ $review->comment }}">
                                 {{ Str::limit($review->comment, 40) }}
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             @if($review->status === 'approved')
                                 <span class="badge badge-success">Disetujui</span>
                             @elseif($review->status === 'pending')
@@ -77,7 +77,7 @@
                                 <span class="badge badge-danger">Ditolak</span>
                             @endif
                         </td>
-                        <td>
+                        <td data-label="Aksi">
                             <div class="actions">
                                 <form action="{{ route('admin.reviews.update', $review) }}" method="POST" style="display: inline;">
                                     @csrf

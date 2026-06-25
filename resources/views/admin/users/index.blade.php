@@ -25,7 +25,7 @@
             </form>
 
             <div class="table-responsive">
-                <table class="table">
+                <table class="table resp-table">
                     <thead>
                         <tr>
                             <th>User</th>
@@ -39,7 +39,7 @@
                     <tbody>
                         @forelse($users as $user)
                             <tr>
-                                <td>
+                                <td data-label="User">
                                     <div style="display: flex; align-items: center; gap: 0.875rem;">
                                         <div
                                             style="width: 40px; height: 40px; background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--white); font-weight: 700;">
@@ -53,17 +53,17 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td style="color: var(--gray-500);">{{ $user->email }}</td>
-                                <td>
+                                <td data-label="Email" style="color: var(--gray-500);">{{ $user->email }}</td>
+                                <td data-label="Role">
                                     @if($user->role === 'admin')
                                         <span class="badge badge-success">Admin</span>
                                     @else
                                         <span class="badge badge-neutral">Member</span>
                                     @endif
                                 </td>
-                                <td>{{ $user->reviews_count ?? $user->reviews->count() }}</td>
-                                <td style="color: var(--gray-500);">{{ $user->created_at->format('d M Y') }}</td>
-                                <td>
+                                <td data-label="Review">{{ $user->reviews_count ?? $user->reviews->count() }}</td>
+                                <td data-label="Bergabung" style="color: var(--gray-500);">{{ $user->created_at->format('d M Y') }}</td>
+                                <td data-label="Aksi">
                                     <div class="actions">
                                         <a href="{{ route('admin.users.show', $user) }}" class="btn btn-icon btn-ghost"
                                             title="Lihat">

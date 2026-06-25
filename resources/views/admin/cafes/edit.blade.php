@@ -21,13 +21,13 @@
                 </a>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem;">
-                <div class="form-group" style="grid-column: span 2;">
+            <div class="resp-form-grid">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Nama Kafe *</label>
                     <input type="text" name="name" class="form-control" value="{{ old('name', $cafe->name) }}" required>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Alamat *</label>
                     <textarea name="address" class="form-control" rows="2" style="resize: vertical;" required>{{ old('address', $cafe->address) }}</textarea>
                 </div>
@@ -42,7 +42,7 @@
                     <input type="text" name="phone" class="form-control" value="{{ old('phone', $cafe->phone) }}">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Link Google Maps</label>
                     <input type="url" name="maps_url" class="form-control" value="{{ old('maps_url', $cafe->maps_url) }}" placeholder="https://maps.app.goo.gl/... atau https://www.google.com/maps/place/...">
                     <p style="font-size: 0.75rem; color: var(--gray-500); margin-top: 0.5rem;">
@@ -74,14 +74,14 @@
                     <input type="text" name="opening_hours" class="form-control" value="{{ old('opening_hours', $cafe->opening_hours) }}">
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Deskripsi</label>
                     <textarea name="description" class="form-control" rows="3">{{ old('description', $cafe->description) }}</textarea>
                 </div>
 
-                <div class="form-group" style="grid-column: span 2;">
+                <div class="form-group resp-col-span-2">
                     <label class="form-label">Fasilitas</label>
-                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.75rem;">
+                    <div class="resp-auto-grid" style="grid-template-columns: repeat(4, 1fr);">
                         @foreach($facilities as $facility)
                         <label class="form-check">
                             <input type="checkbox" name="facilities[]" value="{{ $facility->id }}"

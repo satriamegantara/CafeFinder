@@ -11,6 +11,13 @@
     gap: 2rem;
 }
 
+@media (max-width: 900px) {
+    .cafe-detail-grid {
+        grid-template-columns: 1fr;
+        gap: 1.5rem;
+    }
+}
+
 .cafe-image-card {
     background: var(--white);
     border-radius: 24px;

@@ -38,14 +38,15 @@
     </div>
 </div>
 
-<div style="display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem;">
+<div class="resp-two-col" style="grid-template-columns: 2fr 1fr;">
     <div class="card">
         <div class="card-body">
-            <div class="d-flex align-center justify-between" style="margin-bottom: 1.5rem;">
+            <div class="d-flex align-center justify-between resp-page-header-row" style="margin-bottom: 1.5rem;">
                 <h3 style="font-size: 1.125rem; margin: 0;">Review Terbaru</h3>
                 <a href="{{ route('admin.reviews.index') }}" style="color: var(--primary); font-size: 0.875rem; font-weight: 600;">Lihat semua</a>
             </div>
-            <table class="table">
+            <div class="table-responsive">
+            <table class="table resp-table">
                 <thead>
                     <tr>
                         <th>Kafe</th>
@@ -58,16 +59,16 @@
                 <tbody>
                     @forelse($recent_reviews as $review)
                     <tr>
-                        <td style="font-weight: 500;">{{ $review->cafe->name ?? 'Kafe dihapus' }}</td>
-                        <td>{{ $review->user->name ?? 'User dihapus' }}</td>
-                        <td>
+                        <td data-label="Kafe" style="font-weight: 500;">{{ $review->cafe->name ?? 'Kafe dihapus' }}</td>
+                        <td data-label="User">{{ $review->user->name ?? 'User dihapus' }}</td>
+                        <td data-label="Rating">
                             <div style="display: flex; align-items: center; gap: 0.25rem;">
                                 @for($i = 1; $i <= 5; $i++)
                                     <i class="fas fa-star" style="font-size: 0.625rem; color: {{ $i <= $review->rating ? '#F59E0B' : '#E5E7EB' }};"></i>
                                 @endfor
                             </div>
                         </td>
-                        <td>
+                        <td data-label="Status">
                             @if($review->status === 'approved')
                                 <span class="badge badge-success">Disetujui</span>
                             @elseif($review->status === 'pending')
@@ -76,7 +77,7 @@
                                 <span class="badge badge-danger">Ditolak</span>
                             @endif
                         </td>
-                        <td style="color: var(--gray-500);">{{ $review->created_at->format('d M Y') }}</td>
+                        <td data-label="Tanggal" style="color: var(--gray-500);">{{ $review->created_at->format('d M Y') }}</td>
                     </tr>
                     @empty
                     <tr>
@@ -85,6 +86,7 @@
                     @endforelse
                 </tbody>
             </table>
+            </div>
         </div>
     </div>
 
