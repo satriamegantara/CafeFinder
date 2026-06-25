@@ -37,16 +37,6 @@ class ProfileController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
-        // Debug logging for profile updates
-        \Log::info('Profile Update Attempt:', [
-            'user_id' => $user->id,
-            'request_data' => $request->except(['avatar']),
-            'has_avatar' => $request->hasFile('avatar'),
-            'avatar_error' => $request->hasFile('avatar') ? $request->file('avatar')->getError() : null,
-            'avatar_size' => $request->hasFile('avatar') ? $request->file('avatar')->getSize() : null,
-            'raw_files' => $_FILES,
-        ]);
-
         // Force the email parameter to be the user's current email since the input is disabled
         $request->merge(['email' => $user->email]);
 

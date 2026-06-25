@@ -58,7 +58,7 @@
                             <span class="badge badge-neutral">Member</span>
                         @endif
                     </td>
-                    <td>{{ $user->reviews_count ?? $user->reviews->count() }}</td>
+                    <td>{{ $user->reviews_count ?? 0 }}</td>
                     <td style="color: var(--gray-500);">{{ $user->created_at->format('d M Y') }}</td>
                     <td>
                         <div class="actions">

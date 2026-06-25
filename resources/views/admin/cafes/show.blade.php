@@ -268,7 +268,7 @@
                             {{ substr($review->user->name, 0, 1) }}
                         </div>
                         <div>
-                            <div style="font-weight: 600; color: var(--gray-800);">                            {{ $review->user->name ?? 'Pengguna Dihapus' }}</div>
+                            <div style="font-weight: 600; color: var(--gray-800);">{{ $review->user->name ?? 'Pengguna Dihapus' }}</div>
                             <div style="font-size: 0.75rem; color: var(--gray-400);">{{ $review->created_at->format('d M Y') }}</div>
                         </div>
                     </div>

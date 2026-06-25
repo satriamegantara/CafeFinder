@@ -307,48 +307,60 @@
 @push('scripts')
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-    // Initialize map
-    const initialLat = {{ $cafe->latitude ?? -7.4150 }};
-    const initialLng = {{ $cafe->longitude ?? 109.2450 }};
-    const map = L.map('admin-map').setView([initialLat, initialLng], 15);
-    
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenStreetMap'
-    }).addTo(map);
+document.addEventListener('DOMContentLoaded', function() {
+    const mapEl = document.getElementById('admin-map');
+    const gmapsUrlEl = document.getElementById('gmaps_url');
+    const latField = document.getElementById('lat_field');
+    const lngField = document.getElementById('lng_field');
 
-    let marker = L.marker([initialLat, initialLng]).addTo(map);
+    // Hanya inisialisasi map jika container tersedia (untuk menghindari JS error)
+    if (mapEl && typeof L !== 'undefined') {
+        const initialLat = {{ $cafe->latitude ?? -7.4150 }};
+        const initialLng = {{ $cafe->longitude ?? 109.2450 }};
+        const map = L.map('admin-map').setView([initialLat, initialLng], 15);
 
-    function setLocation(lat, lng) {
-        if (marker) map.removeLayer(marker);
-        marker = L.marker([lat, lng]).addTo(map);
-        map.setView([lat, lng], 16);
-        document.getElementById('lat_field').value = lat.toFixed(8);
-        document.getElementById('lng_field').value = lng.toFixed(8);
-    }
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap'
+        }).addTo(map);
 
-    map.on('click', function(e) {
-        setLocation(e.latlng.lat, e.latlng.lng);
-    });
+        let marker = L.marker([initialLat, initialLng]).addTo(map);
 
-    function extractCoords() {
-        const url = document.getElementById('gmaps_url').value;
-        if (!url) return;
+        window.setLocation = function(lat, lng) {
+            if (marker) map.removeLayer(marker);
+            marker = L.marker([lat, lng]).addTo(map);
+            map.setView([lat, lng], 16);
+            if (latField) latField.value = lat.toFixed(8);
+            if (lngField) lngField.value = lng.toFixed(8);
+        };
 
-        // Regex for coordinates in URL
-        const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
-        const match = url.match(regex);
+        map.on('click', function(e) {
+            window.setLocation(e.latlng.lat, e.latlng.lng);
+        });
 
-        if (match) {
-            setLocation(parseFloat(match[1]), parseFloat(match[2]));
-        } else {
-            alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+        if (gmapsUrlEl) {
+            window.extractCoords = function() {
+                const url = gmapsUrlEl.value;
+                if (!url) return;
+
+                // Regex for coordinates in URL
+                const regex = /@(-?\d+\.\d+),(-?\d+\.\d+)/;
+                const match = url.match(regex);
+
+                if (match) {
+                    window.setLocation(parseFloat(match[1]), parseFloat(match[2]));
+                } else {
+                    alert('Gagal mendeteksi koordinat. Pastikan link Google Maps benar (link panjang lebih disarankan).');
+                }
+            };
         }
     }
 
-    function toggleEdit(id) {
+    window.toggleEdit = function(id) {
         const form = document.getElementById('edit-form-' + id);
+        if (!form) return;
         form.style.display = form.style.display === 'none' ? 'block' : 'none';
-    }
+    };
+});
 </script>
 @endpush
 
