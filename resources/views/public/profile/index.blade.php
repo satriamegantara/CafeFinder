@@ -57,29 +57,7 @@
         align-items: start;
     }
 
-    @media (max-width: 992px) {
-        .profile-grid {
-            grid-template-columns: 1fr;
-            gap: 1.5rem;
-        }
-        .profile-layout-container {
-            margin-top: 1.5rem;
-        }
-        .profile-sidebar {
-            position: static;
-        }
-        .profile-content-card {
-            padding: 1.75rem 1.25rem;
-            min-height: auto;
-        }
-        .profile-hero-banner {
-            padding: 0 1.5rem;
-            height: 140px;
-        }
-        .profile-hero-banner h1 {
-            font-size: 1.5rem !important;
-        }
-    }
+
 
     /* Sidebar Kiri - Glassmorphic Card */
     .profile-sidebar {
@@ -581,6 +559,123 @@
         align-items: center;
         gap: 0.5rem;
     }
+
+    /* Avatar Choice Modal */
+    .avatar-menu-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(37, 23, 16, 0.5);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 1100;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+    }
+
+    .avatar-menu-modal.show {
+        display: flex;
+        opacity: 1;
+    }
+
+    .avatar-menu-content {
+        background: var(--bg-cream);
+        border-radius: 24px;
+        width: 100%;
+        max-width: 320px;
+        padding: 1.5rem;
+        box-shadow: 0 20px 50px rgba(37, 23, 16, 0.3);
+        border: 1px solid rgba(74, 52, 42, 0.08);
+        transform: translateY(20px);
+        transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        text-align: center;
+    }
+
+    .avatar-menu-modal.show .avatar-menu-content {
+        transform: translateY(0);
+    }
+
+    .avatar-menu-title {
+        font-weight: 800;
+        color: var(--coffee-dark);
+        font-size: 1.1rem;
+        margin: 0 0 0.5rem 0;
+    }
+
+    .avatar-menu-btn {
+        width: 100%;
+        padding: 0.85rem;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.2s ease;
+    }
+
+    .avatar-menu-btn.primary {
+        background: var(--primary);
+        color: var(--white);
+    }
+
+    .avatar-menu-btn.primary:hover {
+        background: var(--primary-light);
+    }
+
+    .avatar-menu-btn.danger {
+        background: #FEE2E2;
+        color: #DC2626;
+        border: 1px solid #FCA5A5;
+    }
+
+    .avatar-menu-btn.danger:hover {
+        background: #FCA5A5;
+        color: #991B1B;
+    }
+
+    .avatar-menu-btn.cancel {
+        background: var(--white);
+        color: var(--gray-500);
+        border: 1px solid rgba(74, 52, 42, 0.1);
+    }
+
+    .avatar-menu-btn.cancel:hover {
+        background: var(--gray-50);
+        color: var(--coffee-dark);
+    }
+
+    @media (max-width: 992px) {
+        .profile-grid {
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+        .profile-layout-container {
+            margin-top: 1.5rem;
+        }
+        .profile-sidebar {
+            position: static;
+        }
+        .profile-content-card {
+            padding: 1.75rem 1.25rem;
+            min-height: auto;
+        }
+        .profile-hero-banner {
+            padding: 0 1.5rem;
+            height: 140px;
+        }
+        .profile-hero-banner h1 {
+            font-size: 1.5rem !important;
+        }
+    }
 </style>
 @endpush
 
@@ -617,7 +712,7 @@
                     
                     {{-- Area Avatar --}}
                     <div class="profile-avatar-container">
-                        <div class="profile-avatar-wrapper" onclick="document.getElementById('avatarInput').click()" title="Klik untuk mengubah foto profil">
+                        <div class="profile-avatar-wrapper" onclick="openAvatarMenu()" title="Klik untuk mengelola foto profil">
                             @if($user->avatar)
                                 <img src="{{ asset($user->avatar) }}" alt="{{ $user->name }}" class="profile-avatar-img">
                             @else
@@ -627,7 +722,7 @@
                             @endif
                             <div class="avatar-upload-overlay">
                                 <i class="fas fa-camera" style="font-size: 1.15rem; margin-bottom: 4px;"></i>
-                                <span>Ubah Foto</span>
+                                <span>Kelola Foto</span>
                             </div>
                         </div>
                         @error('avatar')
@@ -635,6 +730,24 @@
                                 <i class="fas fa-exclamation-circle"></i> {{ $message }}
                             </div>
                         @enderror
+                    </div>
+
+                    {{-- Modal Pilihan Avatar --}}
+                    <div class="avatar-menu-modal" id="avatarMenuModal" onclick="if(event.target === this) closeAvatarMenu()">
+                        <div class="avatar-menu-content">
+                            <h4 class="avatar-menu-title">Foto Profil</h4>
+                            <button type="button" class="avatar-menu-btn primary" onclick="triggerAvatarUpload()">
+                                <i class="fas fa-upload"></i> Unggah Foto Baru
+                            </button>
+                            @if($user->avatar)
+                                <button type="button" class="avatar-menu-btn danger" onclick="triggerAvatarDelete()">
+                                    <i class="fas fa-trash-alt"></i> Hapus Foto Saat Ini
+                                </button>
+                            @endif
+                            <button type="button" class="avatar-menu-btn cancel" onclick="closeAvatarMenu()">
+                                Batal
+                            </button>
+                        </div>
                     </div>
 
                     {{-- Metadata Pengguna --}}
@@ -779,6 +892,7 @@
 
                             {{-- Input Avatar File (Tersembunyi, dipicu lewat klik avatar) --}}
                             <input type="file" name="avatar" id="avatarInput" style="display: none;" accept="image/jpeg,image/png,image/jpg,image/gif" onchange="previewAvatar(this)">
+                            <input type="hidden" name="delete_avatar" id="deleteAvatarInput" value="0">
 
                             <div class="form-group">
                                 <label class="form-label" for="name">Nama Lengkap</label>
@@ -1007,6 +1121,34 @@
                 }
             };
             reader.readAsDataURL(file);
+        }
+    }
+
+    function openAvatarMenu() {
+        const modal = document.getElementById('avatarMenuModal');
+        modal.style.display = 'flex';
+        setTimeout(() => modal.classList.add('show'), 10);
+    }
+
+    function closeAvatarMenu() {
+        const modal = document.getElementById('avatarMenuModal');
+        modal.classList.remove('show');
+        setTimeout(() => modal.style.display = 'none', 250);
+    }
+
+    function triggerAvatarUpload() {
+        closeAvatarMenu();
+        document.getElementById('avatarInput').click();
+    }
+
+    function triggerAvatarDelete() {
+        if (confirm('Apakah Anda yakin ingin menghapus foto profil Anda?')) {
+            closeAvatarMenu();
+            document.getElementById('deleteAvatarInput').value = '1';
+            const form = document.getElementById('profileForm');
+            if (form) {
+                form.submit();
+            }
         }
     }
 </script>

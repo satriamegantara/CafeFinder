@@ -63,6 +63,14 @@ class ProfileController extends Controller
         $user->bio = $request->bio;
         $user->preferences = $request->preferences;
 
+        // Proses hapus foto profil (avatar) jika diminta
+        if ($request->input('delete_avatar') == '1') {
+            if ($user->avatar && File::exists(public_path($user->avatar))) {
+                File::delete(public_path($user->avatar));
+            }
+            $user->avatar = null;
+        }
+
         // Proses unggah foto profil (avatar)
         if ($request->hasFile('avatar')) {
             $file = $request->file('avatar');
