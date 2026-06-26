@@ -123,7 +123,7 @@
 
             <div class="user-stats">
                 <div class="user-stat">
-                    <div class="user-stat-value">{{ $user->reviews->count() }}</div>
+                    <div class="user-stat-value">{{ $user->reviews_count }}</div>
                     <div class="user-stat-label">Total Review</div>
                 </div>
                 <div class="user-stat">
@@ -157,7 +157,7 @@
             <h3 style="font-size: 1.125rem; margin-bottom: 1.5rem;">Review oleh {{ $user->name }}</h3>
 
             <div style="display: flex; flex-direction: column; gap: 1rem;">
-                @forelse($user->reviews as $review)
+                @forelse($reviews as $review)
                 <div style="padding: 1.25rem; background: var(--gray-50); border-radius: 16px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
                         <a href="{{ route('admin.cafes.show', $review->cafe) }}" style="font-weight: 600; color: var(--primary);">
@@ -183,6 +183,8 @@
                 </div>
                 @endforelse
             </div>
+
+            {{ $reviews->links('vendor.pagination.custom') }}
         </div>
     </div>
 </div>

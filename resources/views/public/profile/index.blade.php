@@ -744,6 +744,8 @@
                                 </a>
                             </div>
                         @endforelse
+
+                        {{ $reviews->links('vendor.pagination.custom') }}
                     </div>
 
                     {{-- Panel 2: Edit Profil --}}

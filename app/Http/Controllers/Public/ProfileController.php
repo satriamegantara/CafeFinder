@@ -19,12 +19,12 @@ class ProfileController extends Controller
     {
         $user = Auth::user();
 
-        // Mengambil riwayat review milik user saat ini beserta data cafenya
-        $reviews = $user->reviews()->with('cafe')->latest()->get();
+        // Mengambil riwayat review milik user saat ini beserta data cafenya (paginated 10)
+        $reviews = $user->reviews()->with('cafe')->latest()->paginate(10);
 
         // Menghitung statistik ulasan user
-        $totalReviews = $reviews->count();
-        $averageRating = $totalReviews > 0 ? round($reviews->avg('rating'), 1) : 0;
+        $totalReviews = $user->reviews()->count();
+        $averageRating = $totalReviews > 0 ? round($user->reviews()->avg('rating'), 1) : 0;
 
         return view('public.profile.index', compact('user', 'reviews', 'totalReviews', 'averageRating'));
     }

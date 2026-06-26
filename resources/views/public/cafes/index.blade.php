@@ -6,13 +6,51 @@
 <style>
 /* Explore Page layout styling */
 .explore-container {
-    padding: 3.5rem 0;
+    padding: 3.5rem 1rem;
+    max-width: 100%;
+    overflow-x: hidden;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+@media (min-width: 576px) {
+    .explore-container {
+        padding: 3.5rem 1.25rem;
+        max-width: 540px;
+    }
+}
+
+@media (min-width: 768px) {
+    .explore-container {
+        max-width: 720px;
+    }
+}
+
+@media (min-width: 992px) {
+    .explore-container {
+        padding: 3.5rem 1.5rem;
+        max-width: 960px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .explore-container {
+        padding: 3.5rem 1rem;
+        max-width: 1140px;
+    }
+}
+
+@media (min-width: 1400px) {
+    .explore-container {
+        max-width: 1320px;
+    }
 }
 
 .explore-layout {
     display: grid;
     grid-template-columns: 300px 1fr;
     gap: 2.5rem;
+    overflow-x: hidden;
 }
 
 .explore-main {
@@ -27,6 +65,81 @@
         position: relative;
         top: 0 !important;
         margin-bottom: 2rem;
+        max-height: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .explore-container {
+        padding: 2rem 1rem !important;
+    }
+    .explore-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    .results-count {
+        font-size: 1.25rem !important;
+    }
+    .sort-select {
+        width: 100%;
+    }
+    .category-pill {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.75rem;
+    }
+    .filter-sidebar {
+        padding: 1.25rem !important;
+        border-radius: 20px !important;
+    }
+    .filter-section {
+        margin-bottom: 1.5rem !important;
+    }
+    .budget-selector {
+        grid-template-columns: repeat(2, 1fr) !important;
+    }
+    .cafe-card-image {
+        height: 180px !important;
+    }
+    .cafe-card-body {
+        padding: 1.25rem !important;
+    }
+    .cafe-card-title {
+        font-size: 1.05rem !important;
+    }
+    .rec-banner {
+        padding: 1.25rem !important;
+        margin-bottom: 2rem !important;
+        border-radius: 20px !important;
+    }
+    .rec-banner-header {
+        flex-direction: column;
+        align-items: flex-start !important;
+    }
+    .rec-banner-header > span:last-child {
+        font-size: 0.85rem !important;
+    }
+    .rec-banner > div {
+        grid-template-columns: 1fr !important;
+    }
+    .rec-item-card {
+        flex-direction: column;
+        text-align: center;
+        padding: 1rem !important;
+    }
+    .rec-item-card > div:first-child {
+        width: 100% !important;
+        height: 140px !important;
+    }
+    .custom-pagination {
+        flex-wrap: wrap;
+        border-radius: 16px !important;
+        padding: 0.5rem !important;
+        justify-content: center;
+    }
+    .custom-pagination .page-link {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 0.8125rem !important;
     }
 }
 
@@ -36,6 +149,8 @@
     border-radius: 28px;
     border: 1px solid rgba(74, 52, 42, 0.08);
     padding: 2rem;
+    width: 100%;
+    max-width: 100%;
     height: fit-content;
     max-height: calc(100vh - 130px);
     overflow-y: auto;
@@ -45,6 +160,7 @@
     top: 110px;
     scrollbar-width: thin;
     scrollbar-color: rgba(74, 52, 42, 0.45) transparent;
+    box-sizing: border-box;
 }
 
 .filter-sidebar::-webkit-scrollbar {
@@ -525,6 +641,9 @@
     padding: 1.75rem;
     margin-bottom: 3rem;
     box-shadow: 0 8px 25px rgba(74, 52, 42, 0.03);
+    overflow-x: hidden;
+    box-sizing: border-box;
+    width: 100%;
 }
 
 .rec-banner-header {
@@ -533,6 +652,7 @@
     gap: 0.75rem;
     margin-bottom: 1.25rem;
     flex-wrap: wrap;
+    min-width: 0;
 }
 
 .rec-banner-badge {
@@ -561,6 +681,9 @@
     cursor: pointer;
     text-decoration: none;
     color: inherit;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
 }
 
 .rec-item-card:hover {
@@ -579,6 +702,16 @@
     flex-wrap: nowrap;
     gap: 0.5rem;
     padding: 0.25rem 0.25rem 0.75rem;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    touch-action: pan-x;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.categories-scroll::-webkit-scrollbar {
+    display: none;
 }
 
 .category-pill {
@@ -598,8 +731,7 @@
     cursor: pointer;
     box-shadow: 0 2px 6px rgba(74, 52, 42, 0.02);
     text-decoration: none;
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 0 0 auto;
 }
 
 .category-pill:hover {
@@ -697,7 +829,7 @@
             </span>
             <span style="font-size: 0.9375rem; font-weight: 700; color: var(--coffee-dark);">Kafe teratas yang dicocokkan khusus untuk Anda:</span>
         </div>
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1.5rem;">
             @foreach($recommendedCafes as $recCafe)
             <a href="{{ route('cafes.show', $recCafe) }}" class="rec-item-card">
                 <div style="width: 85px; height: 70px; border-radius: 14px; overflow: hidden; background: var(--gray-100); flex-shrink: 0;">
@@ -937,7 +1069,7 @@
                     </div>
                 </div>
                 @empty
-                <div style="grid-column: span 3; text-align: center; padding: 4rem 1.5rem; color: var(--gray-400);">
+                <div style="grid-column: 1 / -1; text-align: center; padding: 4rem 1.5rem; color: var(--gray-400);">
                     <i class="fas fa-search-minus" style="font-size: 4rem; margin-bottom: 1rem; opacity: 0.3;"></i>
                     <p style="font-size: 1.125rem; font-weight: 600; color: var(--coffee-dark);">Tidak ada kafe yang sesuai filter</p>
                     <p style="font-size: 0.875rem; margin-top: 0.25rem;">Coba atur ulang atau reset filter pencarian Anda.</p>

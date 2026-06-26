@@ -16,7 +16,7 @@ class UserController extends Controller
         if ($request->has('search') && $request->search) {
             $query->where(function ($q) use ($request) {
                 $q->where('name', 'like', '%' . $request->search . '%')
-                  ->orWhere('email', 'like', '%' . $request->search . '%');
+                    ->orWhere('email', 'like', '%' . $request->search . '%');
             });
         }
 
@@ -24,15 +24,16 @@ class UserController extends Controller
             $query->where('role', $request->role);
         }
 
-        $users = $query->withCount('reviews')->latest()->paginate(15);
+        $users = $query->withCount('reviews')->latest()->paginate(10);
 
         return view('admin.users.index', compact('users'));
     }
 
     public function show(User $user)
     {
-        $user->load(['reviews.cafe']);
-        return view('admin.users.show', compact('user'));
+        $user->loadCount('reviews');
+        $reviews = $user->reviews()->with('cafe')->latest()->paginate(7);
+        return view('admin.users.show', compact('user', 'reviews'));
     }
 
     public function update(Request $request, User $user)
