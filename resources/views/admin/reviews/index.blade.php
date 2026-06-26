@@ -9,7 +9,6 @@
         <form action="{{ route('admin.reviews.index') }}" method="GET" class="search-bar">
             <select name="status">
                 <option value="">Semua Status</option>
-                <option value="pending" {{ request('status') === 'pending' ? 'selected' : '' }}>Pending</option>
                 <option value="approved" {{ request('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
                 <option value="rejected" {{ request('status') === 'rejected' ? 'selected' : '' }}>Ditolak</option>
             </select>
@@ -69,10 +68,8 @@
                             </div>
                         </td>
                         <td data-label="Status">
-                            @if($review->status === 'approved')
+                            @if($review->status === 'approved' || $review->status === 'pending')
                                 <span class="badge badge-success">Disetujui</span>
-                            @elseif($review->status === 'pending')
-                                <span class="badge badge-warning">Pending</span>
                             @else
                                 <span class="badge badge-danger">Ditolak</span>
                             @endif
@@ -83,7 +80,6 @@
                                     @csrf
                                     @method('PUT')
                                     <select name="status" onchange="this.form.submit()" style="padding: 0.375rem 0.75rem; border: 1.5px solid var(--gray-200); border-radius: 10px; font-size: 0.8125rem; cursor: pointer;">
-                                        <option value="pending" {{ $review->status === 'pending' ? 'selected' : '' }}>Pending</option>
                                         <option value="approved" {{ $review->status === 'approved' ? 'selected' : '' }}>Setuju</option>
                                         <option value="rejected" {{ $review->status === 'rejected' ? 'selected' : '' }}>Tolak</option>
                                     </select>

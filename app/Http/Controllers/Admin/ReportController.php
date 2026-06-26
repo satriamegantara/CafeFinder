@@ -77,20 +77,35 @@ class ReportController extends Controller
             ->get();
 
         // ── Top 5 filter / keyword pencarian terpopuler ───────────────────
+        // SQLite tidak mendukung JSON_UNQUOTE, jadi ambil JSON_EXTRACT saja
+        // (SQLite sudah mengembalikan nilai skalar sebagai string tanpa tanda kutip).
+        $keywordExpr = DB::connection()->getDriverName() === 'sqlite'
+            ? "JSON_EXTRACT(properties, '$.keyword')"
+            : "JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword'))";
+
         $topSearches = ActivityLog::select(
-                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) as keyword"),
+                DB::raw("$keywordExpr as keyword"),
                 DB::raw('COUNT(*) as count')
             )
             ->where('action', 'search')
             ->whereNotNull('properties')
-            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) IS NOT NULL")
-            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) != 'null'")
-            ->whereRaw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.keyword')) != ''")
+            ->whereRaw("$keywordExpr IS NOT NULL")
+            ->whereRaw("$keywordExpr != ''")
             ->whereBetween('created_at', [$startDate, $endDate])
             ->groupBy('keyword')
             ->orderByDesc('count')
             ->take(5)
-            ->get();
+            ->get()
+            ->map(function ($row) {
+                $keyword = $row->keyword;
+                if (is_string($keyword) && ($keyword === 'null' || $keyword === '')) {
+                    return null;
+                }
+                $row->keyword = $keyword;
+                return $row;
+            })
+            ->filter()
+            ->values();
 
         // ── Tren Review (Dinamis sesuai Filter) (TC-060) ──────────────────
         $reviewTrend = [];
